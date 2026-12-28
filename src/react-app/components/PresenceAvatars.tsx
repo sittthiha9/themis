@@ -19,37 +19,33 @@ export function PresenceAvatars({ participants, onlineIds, selfId }: Props) {
 	if (ordered.length === 0) return null;
 
 	return (
-		<ul aria-label="Guest presence" className="mt-2 flex items-start gap-2 overflow-x-auto px-1 pt-1 pb-2">
+		<ul aria-label="Guest presence" tabIndex={0} className="mt-1.5 flex min-h-11 items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg pb-1">
 			{ordered.map((p) => {
 				const isOnline = online.has(p.id);
 				const isSelf = p.id === selfId;
 				return (
 					<li
 						key={p.id}
-						className="flex w-[68px] shrink-0 flex-col items-center gap-1"
+						className={`flex max-w-[12rem] shrink-0 items-center gap-1.5 rounded-full border py-1 pr-2 pl-1 ${isSelf ? "border-accent/45 bg-accent-soft" : "border-border bg-card"}`}
 						title={`${p.name}${isOnline ? " · online" : " · away"}${p.isPaid ? " · paid" : ""}`}
 					>
-						{/* Fixed hit box so self ring never collides with the label */}
-						<div className="relative flex h-12 w-12 items-center justify-center">
+						<div className="relative size-7 shrink-0">
 							<div
-								className={`flex size-10 items-center justify-center rounded-full text-sm font-bold text-white ${
-									isSelf
-										? "outline outline-2 outline-offset-2 outline-accent"
-										: ""
-								}`}
+								aria-hidden
+								className="grid size-7 place-items-center rounded-full text-xs font-bold text-white"
 								style={{ background: `color-mix(in srgb, ${colorFor(p.id)} 59%, #111c17)` }}
 							>
 								{initials(p.name)}
 							</div>
 							<span
-								className={`absolute right-0.5 bottom-0.5 size-3 rounded-full border-2 border-card ${
+								className={`absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-card ${
 									isOnline ? "bg-online" : "bg-muted"
 								}`}
 								aria-hidden
 							/>
 						</div>
 						<span
-							className={`max-w-full truncate text-center text-sm ${
+							className={`min-w-0 truncate text-sm ${
 								isSelf ? "font-semibold text-ink" : "text-muted"
 							}`}
 						>
@@ -57,12 +53,12 @@ export function PresenceAvatars({ participants, onlineIds, selfId }: Props) {
 						</span>
 						{isOnline && <span className="sr-only">Online</span>}
 						{!isOnline ? (
-							<span className="rounded-full bg-field px-2 py-0.5 text-xs font-semibold text-muted">
+							<span className="shrink-0 rounded-full bg-field px-1.5 py-0.5 text-xs font-semibold text-muted">
 								Away
 							</span>
 						) : null}
 						{p.isPaid ? (
-							<span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-accent">
+							<span className="shrink-0 rounded-full bg-card px-1.5 py-0.5 text-xs font-bold text-accent">
 								Paid
 							</span>
 						) : null}

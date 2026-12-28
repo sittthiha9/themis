@@ -11,15 +11,11 @@ export function UnclaimedBanner({ count, amount, currency }: Props) {
 	if (count <= 0) return null;
 
 	return (
-		<div className="flex items-start gap-3 rounded-xl border border-warn/55 bg-warn-soft px-4 py-3 text-warn-fg transition-colors duration-150">
-			<AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-			<div className="min-w-0">
-				<p className="text-sm font-semibold">
-					{count} unclaimed {count === 1 ? "item" : "items"}
-				</p>
-				<p className="mt-1 text-sm">
-					<Money amount={amount} currency={currency} className="font-semibold" /> in dishes still need to be claimed.
-				</p>
+		<div className="flex items-start gap-2 rounded-lg bg-warn-soft px-3 py-2 text-warn-fg">
+			<AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+			<div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm">
+				<span>{count} unclaimed {count === 1 ? "dish" : "dishes"}</span>
+				<Money amount={amount} currency={currency} className="font-semibold" />
 			</div>
 		</div>
 	);

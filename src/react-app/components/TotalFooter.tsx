@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import type { RoomSnapshot } from "../../../shared/schemas";
 import { formatMoney } from "../lib/money";
 import { Money } from "./Money";
-import { iconButton, secondaryButton } from "./ReceiptDesign";
+import { iconButton } from "./ReceiptDesign";
 import { ReceiptSheet } from "./ReceiptSheet";
 
 type Props = {
@@ -84,32 +84,30 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 					)}
 			</ReceiptSheet>
 
-			<footer className="z-10 shrink-0 border-t border-mast-border bg-mast px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-				<div className="flex flex-wrap items-center gap-2">
+			<footer className="z-10 shrink-0 border-t border-border bg-surface px-3 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] shadow-[0_-3px_12px_rgb(48_35_33/.06)] sm:px-4">
+				<div className="flex items-center gap-2">
 					<button
 						type="button"
-						className="flex min-h-11 min-w-[8rem] flex-1 items-center gap-2 rounded-md px-2 text-left transition-colors duration-150 hover:bg-mast-ink/10 focus-visible:outline-mast-ink"
+						className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg px-2 text-left transition-colors duration-150 hover:bg-accent-soft"
 						onClick={() => setOpen((v) => !v)}
 						aria-expanded={open}
 						aria-controls={sheetId}
 						aria-haspopup="dialog"
 					>
-						<div className="min-w-0">
-							<p className="text-sm font-semibold text-mast-muted">
-								Your share
-							</p>
-							<p aria-live="polite" aria-atomic="true">
+						<span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0">
+							<span className="text-sm font-medium text-muted"><span className="sr-only">Your </span>Share</span>
+							<span className="min-w-0" aria-live="polite" aria-atomic="true">
 								<Money
 									key={total}
 									amount={total}
 									currency={snapshot.currency}
-									className="animate-toast-in text-[clamp(1.125rem,5vw,1.5rem)] font-bold tracking-tight break-words text-mast-ink"
+									className="animate-toast-in text-base font-bold tracking-tight break-words text-ink sm:text-lg"
 								/>
-							</p>
-						</div>
+							</span>
+						</span>
 						<ChevronUp
 							aria-hidden
-							className={`ml-auto size-5 shrink-0 text-mast-muted transition-transform duration-150 ${
+							className={`size-4 shrink-0 text-accent transition-transform duration-150 ${
 								open ? "rotate-180" : ""
 							}`}
 						/>
@@ -119,7 +117,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 						type="button"
 						onClick={() => onMarkPaid(!isPaid)}
 						disabled={!isPaid && total <= 0}
-						className={isPaid ? `${secondaryButton} focus-visible:outline-mast-ink` : "inline-flex min-h-12 items-center justify-center rounded-xl bg-mast-button px-4 py-2 text-sm font-bold text-mast-button-ink transition-colors duration-150 enabled:hover:bg-mast-button-hover focus-visible:outline-mast-ink disabled:cursor-not-allowed disabled:opacity-55"}
+						className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-bold transition-colors duration-150 ${isPaid ? "border border-control bg-card text-accent hover:bg-accent-soft" : "bg-accent text-accent-fg enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-field disabled:text-muted"}`}
 					>
 						{isPaid ? <Check className="size-4 text-accent" aria-hidden /> : null}
 						{isPaid ? "Undo paid" : "Mark paid"}

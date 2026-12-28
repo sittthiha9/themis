@@ -144,9 +144,15 @@ export function RoomPage({ roomId }: Props) {
 				</div>
 			) : null}
 
-			<header className="shrink-0 border-b border-border bg-card px-4 pt-[max(.5rem,env(safe-area-inset-top))] pb-2">
-				<div className="flex items-center justify-between gap-2">
-					<Wordmark />
+			<header className="shrink-0 border-b border-border bg-card px-4 pt-[max(.625rem,env(safe-area-inset-top))] pb-2.5">
+				<div className="flex items-center justify-between gap-3">
+					<div className="min-w-0">
+						<h1 className="line-clamp-2 font-display text-2xl leading-tight font-medium tracking-tight break-words text-ink">{snapshot.title ?? "Dinner"}</h1>
+						<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+							<span role="status" className={`inline-flex items-center gap-1.5 font-semibold ${status === "connected" ? "text-muted" : "text-warn-fg"}`}><span className={`size-2 rounded-full ${status === "connected" ? "bg-online" : "bg-warn"}`} aria-hidden />{status === "connected" ? "Live" : "Reconnecting"}</span>
+							<span className="text-muted"><span className="mr-2" aria-hidden>·</span>Bill <Money amount={snapshot.split.billTotal} currency={snapshot.currency} className="font-semibold text-ink" /></span>
+						</div>
+					</div>
 					<button
 						type="button"
 						onClick={() => setShowShare((v) => !v)}
@@ -161,25 +167,7 @@ export function RoomPage({ roomId }: Props) {
 				</div>
 			</header>
 
-			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
-				<section aria-label="Table summary" className="rounded-2xl border border-border bg-card p-4">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${status === "connected" ? "bg-accent-soft text-accent" : "bg-warn-soft text-warn-fg"}`}><span className={`size-2 rounded-full ${status === "connected" ? "bg-online" : "bg-warn"}`} aria-hidden />{status === "connected" ? "Live table" : "Reconnecting"}</span>
-						<span className="text-sm text-muted">{snapshot.participants.length} {snapshot.participants.length === 1 ? "guest" : "guests"}</span>
-					</div>
-					<div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-						<h1 className="min-w-0 flex-[1_1_10rem] font-display text-3xl leading-tight font-medium tracking-tight break-words text-ink">{snapshot.title ?? "Dinner"}</h1>
-						<dl className="flex flex-wrap items-baseline gap-x-2 text-sm"><dt className="text-muted">Bill total</dt><dd><Money amount={snapshot.split.billTotal} currency={snapshot.currency} className="font-bold text-ink" /></dd></dl>
-					</div>
-					{itemCount > 0 && <div className="mt-3 border-t border-border pt-3">
-						<div className="flex items-center justify-between gap-2 text-sm">
-							<label htmlFor="dish-claim-progress" className="font-semibold text-ink">Dishes claimed</label>
-							<span className="font-money text-muted">{claimedCount}/{itemCount}</span>
-						</div>
-						<progress id="dish-claim-progress" value={claimedCount} max={itemCount} className="mt-2 block h-2 w-full overflow-hidden rounded-full border-0 bg-accent-soft accent-accent [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-accent-soft [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent" />
-					</div>}
-				</section>
-
+			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">
 				{error ? (
 					<p className="rounded-xl border border-warn/55 bg-warn-soft p-3 text-sm font-semibold text-warn-fg" role="alert">
 						{error}
@@ -191,9 +179,9 @@ export function RoomPage({ roomId }: Props) {
 						<Check size={17} className="mt-0.5 shrink-0 text-accent" aria-hidden /> <span><strong>You’re marked paid.</strong> Use “Undo paid” below to change your claims.</span>
 					</p>
 				) : null}
-				<section className="rounded-xl border border-border bg-card px-3 pt-3" aria-labelledby="presence-heading">
+				<section className="border-b border-border pb-2" aria-labelledby="presence-heading">
 					<h2 id="presence-heading" className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink">
-						At the table <span className="text-sm font-medium text-muted">{snapshot.onlineParticipantIds.length} online</span>
+						At the table <span className="text-sm font-medium text-muted">{snapshot.onlineParticipantIds.length} online <span aria-hidden>·</span> {snapshot.participants.length} total</span>
 					</h2>
 					<PresenceAvatars
 						participants={snapshot.participants}
@@ -202,19 +190,19 @@ export function RoomPage({ roomId }: Props) {
 					/>
 				</section>
 
-				<section className="space-y-3" aria-labelledby="items-heading">
-					<div>
+				<section className="space-y-2" aria-labelledby="items-heading">
+					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
 						<h2 id="items-heading" className="font-display text-2xl font-medium tracking-tight text-ink">Dishes</h2>
-						<p className="mt-1 text-sm text-muted">Claim what you had. If others claim it too, you’ll share the cost.</p>
+						{itemCount > 0 && <span className="text-sm text-muted"><span className="font-money font-semibold text-ink">{claimedCount}/{itemCount}</span> claimed</span>}
 					</div>
-					<UnclaimedBanner count={unclaimedItems.length} amount={unclaimedAmount} currency={snapshot.currency} />
-					<div ref={filterControls} role="group" aria-label="Filter dishes" className="grid grid-cols-[.9fr_1fr_1.6fr] gap-1 rounded-xl border border-border bg-field p-1">
+					<div ref={filterControls} role="group" aria-label="Filter dishes" className="grid grid-cols-[1fr_1fr_1.5fr] gap-1">
 						{dishFilters.map(({ id, label }) => (
-							<button key={id} type="button" aria-pressed={dishFilter === id} onClick={() => setDishFilter(id)} className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-1.5 rounded-lg px-1 text-sm font-semibold transition-colors duration-150 ${dishFilter === id ? "bg-accent text-accent-fg" : "text-muted hover:bg-accent-soft hover:text-accent"}`}>
+							<button key={id} type="button" aria-pressed={dishFilter === id} onClick={() => setDishFilter(id)} className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-1.5 rounded-lg border px-1 text-sm font-semibold transition-colors duration-150 ${dishFilter === id ? "border-accent/45 bg-accent-soft text-accent" : "border-border bg-card text-muted hover:border-control hover:text-ink"}`}>
 								{label} <span className="font-money text-xs">{filterCounts[id]}</span>
 							</button>
 						))}
 					</div>
+					<UnclaimedBanner count={unclaimedItems.length} amount={unclaimedAmount} currency={snapshot.currency} />
 					<div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
 					{visibleItems.length === 0 && <p role="status" className="px-4 py-6 text-center text-sm text-muted">
 						{dishFilter === "mine" ? "You haven’t claimed a dish yet. Find one under All." : dishFilter === "unclaimed" ? "Every dish on this check has been claimed." : "There are no dishes on this check yet."}
