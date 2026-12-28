@@ -61,11 +61,11 @@ export function ItemRow({
 
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-						<p className="min-w-0 flex-1 font-semibold break-words text-ink">{item.name}</p>
+						<p className="min-w-0 flex-[1_1_8rem] font-semibold break-words text-ink">{item.name}</p>
 						<Money
 							amount={item.amount}
 							currency={currency}
-							className="ml-auto shrink-0 text-sm font-semibold text-ink"
+							className="ml-auto max-w-full text-sm font-semibold break-words text-ink"
 						/>
 					</div>
 
@@ -84,7 +84,7 @@ export function ItemRow({
 							<ClaimAvatars people={claimPeople} selfId={selfId} />
 						) : (
 							<span className="text-sm text-muted">
-								{claimsLocked ? "Unmark paid to claim" : "Unclaimed"}
+								{claimsLocked ? "Unclaimed" : "Tap to claim"}
 							</span>
 						)}
 					</div>
