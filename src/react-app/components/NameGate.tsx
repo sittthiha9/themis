@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, UsersRound } from "lucide-react";
 import { AppShell } from "./AppShell";
-import { primaryButton, textField, Wordmark } from "./ReceiptDesign";
+import { primaryButton, ReceiptEdge, textField, Wordmark } from "./ReceiptDesign";
 
 type Props = {
 	initialName?: string;
@@ -13,20 +13,17 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 	const trimmed = name.trim();
 
 	return (
-		<AppShell className="justify-center py-8">
+		<AppShell className="py-5 sm:pt-12">
 			<div className="w-full">
-				<div className="border-b border-border pb-4"><Wordmark /></div>
-				<div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
-				<span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"><UsersRound size={24} aria-hidden /></span>
-				<h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-[-.05em] text-ink">
-					Join the table.
-				</h1>
-				<p className="mt-2 text-sm text-muted">
-					Pick a name your tablemates will recognize. No account needed; this browser remembers your seat.
-				</p>
-
+				<div className="border-b border-control pb-3"><Wordmark /></div>
+				<div className="relative mt-6 border-x border-t border-border bg-card">
+					<header className="border-b border-dashed border-control px-5 pt-6 pb-5 text-center">
+						<span className="mx-auto grid size-12 place-items-center rounded-full border border-accent text-accent"><UsersRound size={23} aria-hidden /></span>
+						<h1 className="mt-4 font-display text-4xl leading-tight font-medium tracking-[-.045em] text-ink">Join the table.</h1>
+						<p className="mx-auto mt-2 max-w-64 text-sm leading-relaxed text-muted">Use a name your tablemates will recognize.</p>
+					</header>
 				<form
-					className="mt-6 space-y-4"
+					className="space-y-4 p-5"
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (!trimmed) return;
@@ -54,7 +51,9 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 					>
 						Join the table <ArrowRight size={18} aria-hidden />
 					</button>
+					<p className="text-center text-sm text-muted">No account needed. This browser remembers your seat.</p>
 				</form>
+				<ReceiptEdge className="absolute top-full left-0 text-card" />
 				</div>
 			</div>
 		</AppShell>

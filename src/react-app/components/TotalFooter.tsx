@@ -27,7 +27,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 			{share ? (
 				<ReceiptSheet id={sheetId} open={open} label="Your total breakdown" onDismiss={() => setOpen(false)}>
 					<div className="flex items-center justify-between gap-3">
-						<h2 className="text-xl font-extrabold tracking-tight text-ink">Your breakdown</h2>
+						<h2 className="font-display text-2xl font-medium tracking-tight text-ink">Your breakdown</h2>
 						<button
 							type="button"
 							aria-label="Close breakdown"
@@ -38,7 +38,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 						</button>
 					</div>
 					<p className="mt-1 text-sm text-muted">Your dishes and share of the bill’s adjustments.</p>
-							<div className="mt-4 space-y-3 rounded-xl border border-border bg-card p-4 text-sm text-muted">
+							<div className="mt-4 space-y-3 border-y border-control bg-card p-4 text-sm text-muted">
 								<div className="flex flex-wrap justify-between gap-x-2">
 									<span>Dishes</span>
 									<Money
@@ -77,18 +77,18 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 				</ReceiptSheet>
 			) : null}
 
-			<footer className="z-10 shrink-0 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_18px_#101b1412]">
+			<footer className="z-10 shrink-0 border-t border-mast-border bg-mast px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
 				<div className="flex flex-wrap items-center gap-2">
 					<button
 						type="button"
-						className="flex min-h-11 min-w-[8rem] flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors duration-150 hover:bg-accent-soft"
+						className="flex min-h-11 min-w-[8rem] flex-1 items-center gap-2 rounded-md px-2 text-left transition-colors duration-150 hover:bg-mast-ink/10 focus-visible:outline-mast-ink"
 						onClick={() => setOpen((v) => !v)}
 						aria-expanded={open && Boolean(share)}
 						aria-controls={share ? sheetId : undefined}
 						aria-haspopup={share ? "dialog" : undefined}
 					>
 						<div className="min-w-0">
-							<p className="text-sm font-semibold text-muted">
+							<p className="text-sm font-semibold text-mast-muted">
 								Your total
 							</p>
 							<p aria-live="polite" aria-atomic="true">
@@ -96,13 +96,13 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 									key={total}
 									amount={total}
 									currency={snapshot.currency}
-									className="animate-toast-in text-[clamp(1.125rem,5vw,1.5rem)] font-bold tracking-tight break-all text-ink"
+									className="animate-toast-in text-[clamp(1.125rem,5vw,1.5rem)] font-bold tracking-tight break-all text-mast-ink"
 								/>
 							</p>
 						</div>
 						<ChevronUp
 							aria-hidden
-							className={`h-5 w-5 shrink-0 text-muted transition-transform duration-150 ${
+							className={`h-5 w-5 shrink-0 text-mast-muted transition-transform duration-150 ${
 								open ? "rotate-180" : ""
 							}`}
 						/>
@@ -112,7 +112,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 						type="button"
 						onClick={() => onMarkPaid(!isPaid)}
 						disabled={!isPaid && total <= 0}
-						className={isPaid ? secondaryButton : `${primaryButton} w-auto`}
+						className={isPaid ? `${secondaryButton} focus-visible:outline-mast-ink` : `${primaryButton} w-auto bg-mast-button text-mast-button-ink hover:bg-mast-button-hover focus-visible:outline-mast-ink`}
 					>
 						{isPaid ? <Check className="size-4 text-accent" aria-hidden /> : null}
 						{isPaid ? "Undo paid" : "Mark paid"}

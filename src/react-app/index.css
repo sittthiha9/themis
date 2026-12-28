@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -26,30 +27,31 @@
 	--color-online: var(--online);
 	--font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-display: "Fraunces", Georgia, serif;
 }
 
 :root {
 	color-scheme: light dark;
 
-	--canvas: #f4f4fc;
-	--card: #fefeff;
-	--surface: #fefeff;
-	--ink: #1e2743;
-	--muted: #4d5975;
-	--border: #d8ddef;
-	--control: #7481a0;
-	--field: #f5f6fd;
-	--accent: #324b9d;
-	--accent-soft: #e8ecfc;
+	--canvas: #f1ece3;
+	--card: #fffcf6;
+	--surface: #fffcf6;
+	--ink: #302321;
+	--muted: #63514b;
+	--border: #d7c9bb;
+	--control: #8a7467;
+	--field: #f8f2e9;
+	--accent: #802e46;
+	--accent-soft: #f4e2e7;
 	--accent-fg: #ffffff;
-	--accent-hover: #253b84;
-	--mast: #273665;
-	--mast-ink: #fff7ee;
-	--mast-muted: #e1e8ff;
-	--mast-border: #9dadd9;
-	--mast-button: #ffc9a5;
-	--mast-button-hover: #ffe0c9;
-	--mast-button-ink: #322338;
+	--accent-hover: #662036;
+	--mast: #46232f;
+	--mast-ink: #fff7e8;
+	--mast-muted: #f0dace;
+	--mast-border: #bb8994;
+	--mast-button: #f4cea5;
+	--mast-button-hover: #ffe2c2;
+	--mast-button-ink: #40252a;
 	--warn: #8d531b;
 	--warn-soft: #fff0d5;
 	--warn-fg: #704017;
@@ -68,18 +70,18 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--canvas: #151a2a;
-		--card: #1f273e;
-		--surface: #27304b;
-		--ink: #f0f2ff;
-		--muted: #bcc7e4;
-		--border: #445271;
-		--control: #8b9ac2;
-		--field: #191f34;
-		--accent: #b6c6ff;
-		--accent-soft: #303e69;
-		--accent-fg: #1d2a53;
-		--accent-hover: #d0dbff;
+		--canvas: #20191a;
+		--card: #2c2223;
+		--surface: #382a2b;
+		--ink: #fff0e6;
+		--muted: #dcc7bc;
+		--border: #5f4746;
+		--control: #ac8983;
+		--field: #251c1d;
+		--accent: #f7afc0;
+		--accent-soft: #4a2835;
+		--accent-fg: #39202b;
+		--accent-hover: #ffd0db;
 		--warn: #efbb73;
 		--warn-soft: #443321;
 		--warn-fg: #ffdb9d;

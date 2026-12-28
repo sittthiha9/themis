@@ -7,7 +7,7 @@ import {
 	type ReviewLine,
 } from "../lib/reviewDraft";
 import { Money } from "./Money";
-import { textField } from "./ReceiptDesign";
+import { ReceiptEdge, textField } from "./ReceiptDesign";
 import { ReceiptTotals } from "./ReceiptTotals";
 
 type Props = {
@@ -72,9 +72,9 @@ export function HostReviewForm({ draft, onChange }: Props) {
 				</div>
 			) : null}
 
-			<section className="rounded-2xl border border-border bg-card shadow-sm" aria-label="Editable receipt">
-				<div className="rounded-t-2xl border-b border-dashed border-control bg-accent-soft p-4">
-					<h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink"><ReceiptText size={19} className="text-accent" aria-hidden /> Bill details</h2>
+			<section className="relative border-x border-t border-border bg-card" aria-label="Editable receipt">
+				<div className="border-b border-dashed border-control px-4 py-5">
+					<h2 className="mb-3 flex items-center justify-center gap-2 font-display text-2xl font-medium tracking-tight text-ink"><ReceiptText size={19} className="text-accent" aria-hidden /> Bill details</h2>
 					<label className="block">
 						<span className="mb-1 block text-sm font-semibold text-muted">
 							Bill title
@@ -87,7 +87,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 					</label>
 				</div>
 
-				<div aria-hidden className="flex justify-between gap-2 border-b border-border px-4 py-2 text-sm font-bold text-muted"><span>Item</span><span>Price</span></div>
+				<div aria-hidden className="flex justify-between gap-2 border-b border-border bg-field px-4 py-2 text-sm font-bold text-muted"><span>{draft.lineItems.length} {draft.lineItems.length === 1 ? "item" : "items"}</span><span>Price</span></div>
 				<ul className="divide-y divide-border">
 					{draft.lineItems.map((line, index) => (
 						<li
@@ -157,8 +157,8 @@ export function HostReviewForm({ draft, onChange }: Props) {
 					))}
 				</ul>
 
-				<div className="space-y-4 rounded-b-2xl border-t border-border p-4">
-					<h3 className="text-base font-bold text-ink">Adjustments</h3>
+				<div className="space-y-4 border-t border-dashed border-control p-4">
+					<h3 className="font-display text-xl font-medium text-ink">Adjustments</h3>
 					<div className="grid grid-cols-3 gap-2">
 						<label className="block">
 							<span className="text-sm font-semibold text-muted">
@@ -228,6 +228,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 						currency={draft.currency}
 					/>
 				</div>
+				<ReceiptEdge className="absolute top-full left-0 text-card" />
 			</section>
 
 			{flagged === 0 && !mismatch ? (

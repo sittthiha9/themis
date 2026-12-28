@@ -1,7 +1,7 @@
 import { Check, Copy, QrCode, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
-import { primaryButton, secondaryButton } from "./ReceiptDesign";
+import { ReceiptEdge, secondaryButton } from "./ReceiptDesign";
 
 type Props = {
 	url: string;
@@ -38,12 +38,9 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 	}
 
 	return (
-		<section className={onClose ? "pt-2" : "rounded-2xl border border-border bg-card p-4 shadow-sm"}>
-			<div className="flex items-start justify-between gap-3">
-				<div>
-					<h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink"><QrCode size={20} className="shrink-0 text-accent" aria-hidden /> {title}</h2>
-					<p className="mt-2 text-sm leading-relaxed text-muted">Have guests scan with their phone camera or send them the room link. They only need a name to join.</p>
-				</div>
+		<section className={onClose ? "pt-2" : "relative border-x border-t border-border bg-card px-4 pt-4 pb-5"}>
+			<div className="flex items-center justify-between gap-2 border-b border-dashed border-control pb-3">
+				<h2 className="flex items-center gap-2 font-display text-2xl font-medium tracking-tight text-ink"><QrCode size={20} className="shrink-0 text-accent" aria-hidden /> {title}</h2>
 				{onClose ? (
 					<button
 						type="button"
@@ -56,22 +53,25 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 				) : null}
 			</div>
 
-			<div className="mt-4 flex justify-center rounded-xl border border-border bg-field p-4">
-				<div className="rounded-lg bg-white p-4 shadow-sm">
-					<QRCode value={url} size={168} level="M" title="Scan to join this Themis room" className="h-auto max-w-full" />
+			<div className="grid justify-items-center gap-3 border-b border-dashed border-control py-5 text-center">
+				<div className="border border-border bg-white p-4">
+					<QRCode value={url} size={168} level="M" title="Scan to join this Themis room" className="block h-auto max-w-full" />
 				</div>
+				<p className="max-w-64 text-sm leading-relaxed text-muted"><span className="block font-bold text-ink">Scan to join</span> Open your phone’s camera and point it at the code. Guests only need a name.</p>
 			</div>
 
-			<p className="mt-4 truncate rounded-lg border border-border bg-field px-3 py-2 text-sm text-muted" title={url}>{url}</p>
-			<p className="sr-only" role="status">{copied ? "Room link copied" : ""}</p>
-			<button
-				type="button"
-				onClick={copy}
-				className={`${primaryButton} mt-2`}
-			>
-				{copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-				{copied ? "Link copied" : "Copy room link"}
-			</button>
+			<div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+				<div className="min-w-0 flex-[1_1_8rem]">
+					<p className="text-sm font-bold text-ink">Room link</p>
+					<p className="truncate text-sm text-muted" title={url}>{url}</p>
+				</div>
+				<p className="sr-only" role="status">{copied ? "Room link copied" : ""}</p>
+				<button type="button" onClick={copy} className={secondaryButton}>
+					{copied ? <Check className="size-4 text-accent" aria-hidden /> : <Copy className="size-4 text-accent" aria-hidden />}
+					{copied ? "Link copied" : "Copy room link"}
+				</button>
+			</div>
+			{!onClose && <ReceiptEdge className="absolute top-full left-0 text-card" />}
 		</section>
 	);
 }

@@ -36,14 +36,8 @@ export function ItemRow({
 
 	return (
 		<article
-			className={`rounded-xl border bg-card transition-[border-color,background-color,box-shadow] duration-150 ${
-				settled
-					? "border-accent/55 bg-accent-soft"
-					: claimed
-						? "border-accent bg-accent-soft"
-						: item.claims.length === 0
-							? "border-dashed border-control"
-							: "border-border"
+			className={`border-l-4 transition-colors duration-150 ${
+				claimed || settled ? "border-l-accent bg-accent-soft" : "border-l-transparent bg-card"
 			}`}
 		>
 			<button
@@ -52,10 +46,10 @@ export function ItemRow({
 				disabled={claimsLocked}
 				aria-pressed={claimed}
 				title={claimsLocked ? "Unmark paid before changing claims" : undefined}
-				className="flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150 enabled:hover:bg-accent-soft/65 disabled:cursor-not-allowed"
+				className="flex min-h-11 w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-150 enabled:hover:bg-accent-soft/65 focus-visible:-outline-offset-2 disabled:cursor-not-allowed"
 			>
 				<span
-					className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
+					className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
 						claimed
 							? "border-accent bg-accent text-accent-fg"
 							: "border-control bg-card text-muted"

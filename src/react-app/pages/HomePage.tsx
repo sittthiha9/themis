@@ -29,6 +29,7 @@ type Props = {
 export function HomePage({ onOpenRoom }: Props) {
 	const fileRef = useRef<HTMLInputElement>(null);
 	const parseTimerRef = useRef<number | null>(null);
+	const stepHeading = useRef<HTMLHeadingElement>(null);
 	const [step, setStep] = useState<Step>("upload");
 	const [hostName, setHostName] = useState(loadPreferredName() || "Alex");
 	const [draft, setDraft] = useState<ReviewDraft | null>(null);
@@ -44,6 +45,12 @@ export function HomePage({ onOpenRoom }: Props) {
 			}
 		};
 	}, []);
+
+	useEffect(() => {
+		if (step === "upload" || step === "parsing") return;
+		window.scrollTo(0, 0);
+		stepHeading.current?.focus({ preventScroll: true });
+	}, [step]);
 
 	function beginParse(label: string) {
 		const name = hostName.trim() || "Host";
@@ -119,41 +126,47 @@ export function HomePage({ onOpenRoom }: Props) {
 	}
 
 	return (
-		<AppShell className="pt-6 pb-10 sm:pt-10">
+		<AppShell className="pt-4 pb-12 sm:pt-8">
 			<header>
-				<div className="flex items-center justify-between gap-2 border-b border-border pb-4">
+				<div className="flex items-center justify-between gap-2 border-b border-control pb-3">
 					<Wordmark />
-					<span className="text-right text-sm font-medium text-muted">Dinner bill splitter</span>
+					<span className="text-right text-sm font-medium text-muted">The shared check</span>
 				</div>
-				<ol aria-label="Bill setup progress" className="mt-4 grid grid-cols-3 gap-2">
+				{step !== "upload" && <ol aria-label="Bill setup progress" className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
 					{stages.map((label, index) => {
 						const current = step === "share" ? 2 : step === "review" ? 1 : 0;
-						return <li key={label} aria-current={index === current ? "step" : undefined} className={`flex items-center gap-1.5 border-t-2 pt-2 text-sm ${index <= current ? "border-accent font-bold text-ink" : "border-border font-medium text-muted"}`}>
+						return <li key={label} aria-current={index === current ? "step" : undefined} className={`flex items-center gap-1.5 text-sm ${index === current ? "font-bold text-accent underline underline-offset-4" : "font-medium text-muted"}`}>
 							{index < current ? <Check size={14} className="text-accent" aria-hidden /> : <span className="font-money text-xs text-muted" aria-hidden>0{index + 1}</span>} {label}
 						</li>;
 					})}
-				</ol>
-				<h1 className="mt-6 text-[clamp(2rem,8.8vw,2.75rem)] leading-[1.08] font-extrabold tracking-[-.055em] text-ink">
-					{step === "upload" && "Split the dinner bill."}
+				</ol>}
+				{step === "upload" ? <div className="mt-4 grid grid-cols-[minmax(0,1fr)_4.75rem] items-center gap-2 rounded-md bg-mast px-4 py-6 text-mast-ink min-[380px]:grid-cols-[minmax(0,1fr)_7.5rem] min-[380px]:px-5">
+					<div>
+						<p className="text-sm font-semibold text-mast-muted">For the whole table</p>
+						<h1 className="mt-2 font-display text-[clamp(2.4rem,9.5vw,3.1rem)] leading-[.97] font-medium tracking-[-.055em]">Split the<br />dinner bill.</h1>
+						<p className="mt-3 text-sm leading-relaxed text-mast-muted">Claim what you had. See exactly what you owe.</p>
+					</div>
+					<ReceiptArtwork />
+				</div> : <>
+				<h1 ref={stepHeading} tabIndex={-1} className="mt-6 font-display text-[clamp(2rem,8.8vw,2.75rem)] leading-[1.08] font-medium tracking-[-.045em] text-ink outline-none">
 					{step === "parsing" && "Preparing the receipt…"}
 					{step === "review" && "Review the receipt."}
 					{step === "share" && "Your table is ready."}
 				</h1>
 				<p className="mt-2 text-sm leading-relaxed text-muted">
-					{step === "upload" &&
-						"Share one bill. Everyone claims what they had and sees their share."}
 					{step === "parsing" &&
 						<>Loading sample items for <span className="font-semibold break-all text-ink">{previewName ?? "your receipt"}</span>.</>}
 					{step === "review" &&
 						"Check the prices and confirm any flagged items before inviting the table."}
-					{step === "share" && "Invite your guests, then open the live bill to claim what you had."}
+					{step === "share" && "Send the invite or open the bill to see your table."}
 				</p>
+				</>}
 			</header>
 
 			{step === "upload" || step === "parsing" || step === "review" ? (
-				<label className="mt-6 block">
-					<span className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-bold text-ink">
-						Your name <span className="font-normal text-muted">Shown to your table</span>
+				<label className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 border-y border-border py-3">
+					<span className="text-sm font-bold text-ink">
+						Your name <span className="block font-normal text-muted">Shown to your table</span>
 					</span>
 					<input
 						value={hostName}
@@ -167,7 +180,8 @@ export function HomePage({ onOpenRoom }: Props) {
 			) : null}
 
 			{step === "upload" ? (
-				<section className="mt-4 space-y-3" aria-label="Start with a receipt">
+				<section className="mt-5" aria-labelledby="receipt-start-heading">
+					<h2 id="receipt-start-heading" className="mb-3 font-display text-2xl font-medium text-ink">Start a check</h2>
 					<input
 						ref={fileRef}
 						type="file"
@@ -176,21 +190,16 @@ export function HomePage({ onOpenRoom }: Props) {
 						className="hidden"
 						onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
 					/>
-					<div className="rounded-2xl bg-mast p-4 text-mast-ink">
-						<div className="rounded-xl border border-dashed border-mast-border px-3 py-3 text-center">
-							<ReceiptArtwork />
-							<button type="button" onClick={() => fileRef.current?.click()} className="mx-auto mt-2 flex min-h-12 w-full max-w-64 items-center justify-center gap-2 rounded-lg bg-mast-button px-4 py-2 text-sm font-extrabold text-mast-button-ink transition-[background-color,transform] duration-150 hover:bg-mast-button-hover active:scale-[.98] focus-visible:outline-mast-ink" aria-describedby="receipt-photo-note">
-								<Camera size={19} aria-hidden /> Upload receipt photo
-							</button>
-							<p id="receipt-photo-note" className="mx-auto mt-2 max-w-64 text-sm leading-relaxed text-mast-muted">Choose or take a photo. This version opens an editable sample instead of reading the image.</p>
-						</div>
-					</div>
+					<button type="button" onClick={() => fileRef.current?.click()} className={`${primaryButton} justify-start`} aria-describedby="receipt-photo-note">
+						<Camera size={19} aria-hidden /> Upload receipt photo <ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
+					</button>
+					<p id="receipt-photo-note" className="mt-2 text-sm leading-relaxed text-muted">The photo picker opens an editable sample; it doesn’t read the image yet.</p>
 
 					<button
 						type="button"
 						disabled={!hostName.trim()}
 						onClick={() => beginParse("sample-friday-dinner.jpg")}
-						className={`${secondaryButton} w-full`}
+						className={`${secondaryButton} mt-3 w-full justify-start`}
 					>
 						<ReceiptText className="size-4 text-accent" aria-hidden />
 						Use sample Friday dinner <ArrowRight className="ml-auto size-4 text-accent" aria-hidden />
@@ -205,22 +214,14 @@ export function HomePage({ onOpenRoom }: Props) {
 			) : null}
 
 			{step === "review" && draft ? (
-				<section className="animate-fade-up mt-6 space-y-4">
+				<section className="animate-fade-up mt-4 space-y-4">
 					<HostReviewForm draft={draft} onChange={setDraft} />
 					{error ? (
 						<p className="rounded-lg border border-warn/50 bg-warn-soft p-3 text-sm font-medium text-warn-fg" role="alert">
 							{error}
 						</p>
 					) : null}
-					<button
-						type="button"
-						disabled={busy || !hostName.trim()}
-						onClick={openRoom}
-						className={primaryButton}
-					>
-						{busy ? "Opening room…" : "Open live room"}
-						<ArrowRight className="h-4 w-4" />
-					</button>
+					<div className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-control bg-canvas pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
 					<button
 						type="button"
 						onClick={() => {
@@ -228,10 +229,15 @@ export function HomePage({ onOpenRoom }: Props) {
 							setDraft(null);
 							setError(null);
 						}}
-						className={`${secondaryButton} w-full`}
+						className={`${secondaryButton} min-h-12 shrink-0`}
 					>
 						<ArrowLeft size={16} aria-hidden /> Back
 					</button>
+					<button type="button" disabled={busy || !hostName.trim()} onClick={openRoom} className={`${primaryButton} flex-1`}>
+						{busy ? "Opening room…" : "Open live room"}
+						<ArrowRight size={16} aria-hidden />
+					</button>
+					</div>
 				</section>
 			) : null}
 
