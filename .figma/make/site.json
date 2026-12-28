@@ -1,0 +1,10 @@
+{
+  "description": "No specific app functionality or audience is described; the request focuses on setting up, serving, and verifying an existing app.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
