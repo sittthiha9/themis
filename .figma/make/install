@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# Use the locked tree despite Wrangler and hono-party's incompatible type peers.
+exec npm ci --legacy-peer-deps
