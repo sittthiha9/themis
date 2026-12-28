@@ -19,7 +19,7 @@ export function PresenceAvatars({ participants, onlineIds, selfId }: Props) {
 	if (ordered.length === 0) return null;
 
 	return (
-		<ul aria-label="Guest presence" tabIndex={0} className="mt-1.5 flex min-h-11 items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg pb-1">
+		<ul aria-label="Guest presence" tabIndex={0} className="slim-scrollbar mt-1.5 flex min-h-11 items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg pb-1">
 			{ordered.map((p) => {
 				const isOnline = online.has(p.id);
 				const isSelf = p.id === selfId;

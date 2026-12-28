@@ -31,7 +31,7 @@ export function ReceiptSheet({ id, open, label, onDismiss, children }: Props) {
 			aria-label={label}
 			onCancel={(event) => { event.preventDefault(); onDismiss(); }}
 			onClick={(event) => { if (event.target === event.currentTarget) onDismiss(); }}
-			className="receipt-sheet fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-border bg-surface text-ink shadow-xl"
+			className="receipt-sheet slim-scrollbar fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-border bg-surface text-ink shadow-xl"
 		>
 			<div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
 				<div className="mx-auto mb-2 h-1 w-8 rounded-full bg-control" aria-hidden />

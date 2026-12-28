@@ -167,7 +167,7 @@ export function RoomPage({ roomId }: Props) {
 				</div>
 			</header>
 
-			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">
+			<div className="slim-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">
 				{error ? (
 					<p className="rounded-xl border border-warn/55 bg-warn-soft p-3 text-sm font-semibold text-warn-fg" role="alert">
 						{error}

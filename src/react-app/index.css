@@ -116,6 +116,23 @@ body,
 	margin: 0;
 }
 
+@utility slim-scrollbar {
+	scrollbar-width: thin;
+	scrollbar-color: var(--control) transparent;
+
+	@supports not (scrollbar-width: thin) {
+		&::-webkit-scrollbar { width: 6px; height: 6px; }
+		&::-webkit-scrollbar-track { background: transparent; }
+		&::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--control); }
+		&::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+	}
+
+	@media (forced-colors: active) {
+		scrollbar-width: auto;
+		scrollbar-color: auto;
+	}
+}
+
 @utility skeleton {
 	background: linear-gradient(
 		90deg,
