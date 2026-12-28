@@ -31,25 +31,25 @@
 :root {
 	color-scheme: light dark;
 
-	--canvas: #f5f3eb;
-	--card: #fffef9;
-	--surface: #fffef9;
-	--ink: #1e2c24;
-	--muted: #49584d;
-	--border: #d9ddd0;
-	--control: #78867a;
-	--field: #f8f8f1;
-	--accent: #28604a;
-	--accent-soft: #e5f0e5;
+	--canvas: #f4f4fc;
+	--card: #fefeff;
+	--surface: #fefeff;
+	--ink: #1e2743;
+	--muted: #4d5975;
+	--border: #d8ddef;
+	--control: #7481a0;
+	--field: #f5f6fd;
+	--accent: #324b9d;
+	--accent-soft: #e8ecfc;
 	--accent-fg: #ffffff;
-	--accent-hover: #1f4e3c;
-	--mast: #203c30;
-	--mast-ink: #fff9e9;
-	--mast-muted: #e5ecdd;
-	--mast-border: #95b6a1;
-	--mast-button: #f5dfb9;
-	--mast-button-hover: #fff1d9;
-	--mast-button-ink: #24362a;
+	--accent-hover: #253b84;
+	--mast: #273665;
+	--mast-ink: #fff7ee;
+	--mast-muted: #e1e8ff;
+	--mast-border: #9dadd9;
+	--mast-button: #ffc9a5;
+	--mast-button-hover: #ffe0c9;
+	--mast-button-ink: #322338;
 	--warn: #8d531b;
 	--warn-soft: #fff0d5;
 	--warn-fg: #704017;
@@ -68,18 +68,18 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--canvas: #151c18;
-		--card: #202b24;
-		--surface: #26332b;
-		--ink: #f2f3e9;
-		--muted: #c0cdc1;
-		--border: #49594d;
-		--control: #8da195;
-		--field: #1a251e;
-		--accent: #a2ddba;
-		--accent-soft: #2c4336;
-		--accent-fg: #162d21;
-		--accent-hover: #bbe9cd;
+		--canvas: #151a2a;
+		--card: #1f273e;
+		--surface: #27304b;
+		--ink: #f0f2ff;
+		--muted: #bcc7e4;
+		--border: #445271;
+		--control: #8b9ac2;
+		--field: #191f34;
+		--accent: #b6c6ff;
+		--accent-soft: #303e69;
+		--accent-fg: #1d2a53;
+		--accent-hover: #d0dbff;
 		--warn: #efbb73;
 		--warn-soft: #443321;
 		--warn-fg: #ffdb9d;
@@ -174,13 +174,13 @@ body,
 	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 	&[open] { opacity: 1; translate: 0 0; }
 	&::backdrop {
-		background: rgb(10 19 14 / 0);
+		background: rgb(12 16 30 / 0);
 		transition: background 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 	}
-	&[open]::backdrop { background: rgb(10 19 14 / .58); }
+	&[open]::backdrop { background: rgb(12 16 30 / .58); }
 	@starting-style {
 		&[open] { opacity: 0; translate: 0 1rem; }
-		&[open]::backdrop { background: rgb(10 19 14 / 0); }
+		&[open]::backdrop { background: rgb(12 16 30 / 0); }
 	}
 }
 

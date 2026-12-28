@@ -22,23 +22,23 @@ export function ReceiptEdge({ className = "" }: { className?: string }) {
 
 export function ReceiptArtwork() {
 	return <svg aria-hidden="true" focusable="false" viewBox="0 0 288 112" className="mx-auto h-24 w-full max-w-72">
-		<g fill="none" stroke="#a6c5ac" strokeWidth="1.2" strokeLinecap="round">
+		<g fill="none" stroke="var(--mast-border)" strokeWidth="1.2" strokeLinecap="round">
 			<path d="M79 23h-9a5 5 0 0 0-5 5v10m144-15h9a5 5 0 0 1 5 5v10M79 93h-9a5 5 0 0 1-5-5V78m144 15h9a5 5 0 0 0 5-5V78" />
 			<path strokeDasharray="3 5" d="M75 57h137" />
 			<circle cx="249" cy="66" r="14" /><circle cx="249" cy="66" r="9" /><circle cx="34" cy="44" r="11" />
 			<path d="M30 44h8m-4-4v8m6 30h11m-5.5-5.5v11m190-53h10m-5-5v10" />
 		</g>
 		<g transform="rotate(-10 142 55)">
-			<path fill="#142c23" d="M113 14h72v88l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7Z" />
-			<path fill="#fff9e9" d="M107 9h72v88l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7Z" />
-			<g fill="none" stroke="#395d4a" strokeLinecap="round" strokeWidth="2">
+			<path fill="#151e3e" d="M113 14h72v88l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7Z" />
+			<path fill="var(--mast-ink)" d="M107 9h72v88l-9-7-9 7-9-7-9 7-9-7-9 7-9-7-9 7Z" />
+			<g fill="none" stroke="var(--mast)" strokeLinecap="round" strokeWidth="2">
 				<path d="M128 24h30m-37 13h25m9 0h10m-44 9h30m6 0h8m-44 9h19m17 0h8m-44 20h18m13 0h13" />
 				<path strokeDasharray="2 4" d="M120 65h46" />
 			</g>
 		</g>
 		<g transform="translate(169 64) rotate(9)">
-			<rect width="37" height="32" rx="8" fill="#efc78e" />
-			<path d="M11 16l5 5 10-11" fill="none" stroke="#374333" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+			<rect width="37" height="32" rx="8" fill="var(--mast-button)" />
+			<path d="M11 16l5 5 10-11" fill="none" stroke="var(--mast-button-ink)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
 		</g>
 	</svg>;
 }
