@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@theme {
+	--color-canvas: var(--canvas);
+	--color-card: var(--card);
+	--color-surface: var(--surface);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-border: var(--border);
+	--color-accent: var(--accent);
+	--color-accent-soft: var(--accent-soft);
+	--color-accent-fg: var(--accent-fg);
+	--color-warn: var(--warn);
+	--color-warn-soft: var(--warn-soft);
+	--color-warn-fg: var(--warn-fg);
+	--color-online: var(--online);
+	--font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+	color-scheme: light dark;
+
+	/* Light — warm paper + emerald fintech */
+	--canvas: #faf9f6;
+	--card: #ffffff;
+	--surface: #ffffff;
+	--ink: #18181b;
+	--muted: #71717a;
+	--border: #e4e4e7;
+	--accent: #059669;
+	--accent-soft: #ecfdf5;
+	--accent-fg: #ffffff;
+	--warn: #d97706;
+	--warn-soft: #fffbeb;
+	--warn-fg: #92400e;
+	--online: #059669;
+
+	font-family: var(--font-sans);
+	line-height: 1.45;
+	font-weight: 400;
+	color: var(--ink);
+	background-color: var(--canvas);
+	background-image:
+		radial-gradient(900px 420px at 0% -5%, rgb(5 150 105 / 0.06), transparent 55%),
+		radial-gradient(700px 380px at 100% 0%, rgb(217 119 6 / 0.05), transparent 50%);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		/* Charcoal surfaces — never pure black */
+		--canvas: #111113;
+		--card: #1b1b1f;
+		--surface: #1b1b1f;
+		--ink: #f4f4f5;
+		--muted: #a1a1aa;
+		--border: #2e2e33;
+		--accent: #34d399;
+		--accent-soft: #064e3b;
+		--accent-fg: #052e16;
+		--warn: #fbbf24;
+		--warn-soft: #422006;
+		--warn-fg: #fde68a;
+		--online: #34d399;
+
+		background-image:
+			radial-gradient(900px 420px at 0% -5%, rgb(52 211 153 / 0.07), transparent 55%),
+			radial-gradient(700px 380px at 100% 0%, rgb(251 191 36 / 0.05), transparent 50%);
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+}
+
+button,
+input {
+	font: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+.font-money {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.receipt-divider {
+	border: none;
+	border-top: 1px dashed var(--border);
+	margin: 0;
+}
+
+.skeleton {
+	background: linear-gradient(
+		90deg,
+		color-mix(in oklab, var(--border) 55%, transparent) 0%,
+		color-mix(in oklab, var(--border) 90%, var(--card)) 50%,
+		color-mix(in oklab, var(--border) 55%, transparent) 100%
+	);
+	background-size: 200% 100%;
+	animation: skeleton-shine 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-shine {
+	0% {
+		background-position: 100% 0;
+	}
+	100% {
+		background-position: -100% 0;
+	}
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-up {
+	animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay {
+	animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+@keyframes toast-in {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-toast-in {
+	animation: toast-in 0.25s ease-out both;
+}

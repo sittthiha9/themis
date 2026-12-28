@@ -1,0 +1,9 @@
+# Local Worker secrets for Wrangler (`npm run dev`).
+# Copy to `.dev.vars` and fill in real values — never commit `.dev.vars`.
+#
+#   cp .dev.vars.example .dev.vars
+#
+# Production: set the same secrets with Wrangler, e.g.
+#   npx wrangler secret put GEMINI_API_KEY
+
+GEMINI_API_KEY=your_gemini_api_key_here
