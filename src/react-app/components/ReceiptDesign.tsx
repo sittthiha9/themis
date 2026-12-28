@@ -1,14 +1,32 @@
-import { ReceiptText } from "lucide-react";
-import { useId } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useId, type ComponentPropsWithoutRef } from "react";
 
-export const primaryButton = "flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-bold text-accent-fg transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-55";
-export const secondaryButton = "flex min-h-11 items-center justify-center gap-2 rounded-md border border-control bg-card px-4 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-55";
-export const textField = "min-h-11 w-full min-w-0 rounded-md border border-control bg-field px-3 py-2 text-base text-ink transition-colors duration-150 focus:border-accent";
+export const primaryButton = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg shadow-[0_2px_0_var(--accent-hover)] transition-[background-color,transform,box-shadow] duration-150 enabled:hover:bg-accent-hover enabled:active:translate-y-px enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none";
+export const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control bg-card px-4 py-2 text-sm font-semibold text-ink transition-[background-color,border-color,transform] duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55";
+export const iconButton = "grid size-11 shrink-0 place-items-center rounded-full border border-border bg-field text-ink transition-colors duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft";
+export const textField = "min-h-12 w-full min-w-0 rounded-xl border border-control bg-card px-3 py-2 text-base font-medium text-ink transition-[background-color,border-color] duration-150 placeholder:font-normal placeholder:text-muted enabled:hover:border-accent focus:border-accent focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-field disabled:text-muted";
+export const receiptField = "min-h-11 w-full min-w-0 rounded-lg border border-transparent border-b-control bg-transparent px-2 py-2 text-base text-ink transition-[background-color,border-color] duration-150 hover:bg-field focus:border-accent focus:bg-card focus-visible:outline-offset-1";
+
+type DecoratedInputProps = ComponentPropsWithoutRef<"input"> & { icon: LucideIcon };
+
+export function DecoratedInput({ icon: Icon, className = "", ...props }: DecoratedInputProps) {
+	return <span className="group relative block min-w-0">
+		<input {...props} className={`${textField} pr-3 pl-11 ${className}`} />
+		<span className="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-muted group-focus-within:text-accent">
+			<Icon size={17} strokeWidth={1.85} aria-hidden />
+		</span>
+	</span>;
+}
 
 export function Wordmark() {
-	return <div className="inline-flex items-center gap-2.5 text-ink">
-		<span className="grid size-8 place-items-center rounded-full border border-current text-accent"><ReceiptText size={16} aria-hidden /></span>
-		<span className="font-display text-2xl font-semibold tracking-[-.05em]">Themis</span>
+	return <div className="inline-flex items-center gap-2 text-ink">
+		<svg viewBox="0 0 40 40" className="size-9 shrink-0" aria-hidden="true" focusable="false">
+			<rect x="1" y="1" width="38" height="38" rx="12" fill="var(--mast)" />
+			<path d="M9 12h17v5H20v13h-5V17H9z" fill="var(--mast-ink)" />
+			<path d="M30.5 13.5 24 29" fill="none" stroke="var(--mast-button)" strokeWidth="2" strokeLinecap="round" />
+			<circle cx="30.5" cy="26.5" r="1.8" fill="var(--mast-button)" />
+		</svg>
+		<span className="font-display text-[1.65rem] leading-none font-semibold tracking-[-.065em]">Themis<span aria-hidden className="text-accent">.</span></span>
 	</div>;
 }
 

@@ -37,7 +37,7 @@ export function ItemRow({
 	return (
 		<article
 			className={`border-l-4 transition-colors duration-150 ${
-				claimed || settled ? "border-l-accent bg-accent-soft" : "border-l-transparent bg-card"
+				claimed || settled ? "border-l-accent bg-accent-soft/70" : "border-l-transparent bg-card"
 			}`}
 		>
 			<button
@@ -61,7 +61,7 @@ export function ItemRow({
 
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-						<p className="min-w-0 flex-1 font-bold break-words text-ink">{item.name}</p>
+						<p className="min-w-0 flex-1 font-semibold break-words text-ink">{item.name}</p>
 						<Money
 							amount={item.amount}
 							currency={currency}
@@ -96,11 +96,11 @@ export function ItemRow({
 					<span className="text-sm font-semibold text-ink">
 						Your portion
 					</span>
-					<div className="flex items-center gap-1.5">
+					<div className="inline-flex items-center divide-x divide-border rounded-xl border border-control bg-card" role="group" aria-label={`Your portion of ${item.name}`}>
 						<button
 							type="button"
 							aria-label="Decrease portion"
-							className="grid size-11 place-items-center rounded-lg border border-control bg-card text-ink transition-colors duration-150 enabled:hover:bg-field disabled:opacity-55"
+							className="relative grid size-11 place-items-center rounded-l-xl text-ink transition-colors duration-150 enabled:hover:bg-field focus-visible:z-10 disabled:opacity-55"
 							disabled={claimsLocked || (myClaim?.weight ?? 1) <= 1}
 							onClick={(e) => {
 								e.stopPropagation();
@@ -109,13 +109,13 @@ export function ItemRow({
 						>
 							<Minus className="h-4 w-4" />
 						</button>
-						<span className="font-money min-w-10 text-center text-sm font-semibold tabular-nums">
+						<span className="font-money grid min-h-11 min-w-11 place-items-center bg-field px-1 text-center text-sm font-semibold tabular-nums" aria-live="polite">
 							{myClaim?.weight ?? 1}×
 						</span>
 						<button
 							type="button"
 							aria-label="Increase portion"
-							className="grid size-11 place-items-center rounded-lg border border-control bg-card text-ink transition-colors duration-150 enabled:hover:bg-field disabled:opacity-55"
+							className="relative grid size-11 place-items-center rounded-r-xl text-ink transition-colors duration-150 enabled:hover:bg-field focus-visible:z-10 disabled:opacity-55"
 							disabled={claimsLocked}
 							onClick={(e) => {
 								e.stopPropagation();

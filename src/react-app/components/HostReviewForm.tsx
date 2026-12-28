@@ -1,4 +1,4 @@
-import { AlertTriangle, CircleCheck, ReceiptText } from "lucide-react";
+import { AlertTriangle, CircleCheck, PencilLine, ReceiptText } from "lucide-react";
 import { centsToInput, parseMoneyInput } from "../lib/money";
 import {
 	draftComputedTotal,
@@ -7,7 +7,7 @@ import {
 	type ReviewLine,
 } from "../lib/reviewDraft";
 import { Money } from "./Money";
-import { ReceiptEdge, textField } from "./ReceiptDesign";
+import { DecoratedInput, ReceiptEdge, receiptField, secondaryButton, textField } from "./ReceiptDesign";
 import { ReceiptTotals } from "./ReceiptTotals";
 
 type Props = {
@@ -37,8 +37,8 @@ export function HostReviewForm({ draft, onChange }: Props) {
 	return (
 		<div className="space-y-4">
 			{flagged > 0 ? (
-				<div className="flex items-start gap-3 rounded-xl border border-warn/55 bg-warn-soft p-4 text-warn-fg">
-					<AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+				<div className="flex items-start gap-3 rounded-xl border border-warn/55 bg-warn-soft p-3 text-warn-fg">
+					<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-card"><AlertTriangle size={17} aria-hidden /></span>
 					<div>
 						<p className="text-sm font-semibold">
 							{flagged === 1
@@ -76,18 +76,21 @@ export function HostReviewForm({ draft, onChange }: Props) {
 				<div className="border-b border-dashed border-control px-4 py-5">
 					<h2 className="mb-3 flex items-center justify-center gap-2 font-display text-2xl font-medium tracking-tight text-ink"><ReceiptText size={19} className="text-accent" aria-hidden /> Bill details</h2>
 					<label className="block">
-						<span className="mb-1 block text-sm font-semibold text-muted">
+						<span className="mb-2 block text-sm font-bold text-ink">
 							Bill title
 						</span>
-						<input
+						<DecoratedInput
+							icon={PencilLine}
 							value={draft.title}
 							onChange={(e) => onChange({ ...draft, title: e.target.value })}
-							className={`${textField} bg-card font-semibold`}
+							placeholder="Name this check"
 						/>
 					</label>
 				</div>
 
-				<div aria-hidden className="flex justify-between gap-2 border-b border-border bg-field px-4 py-2 text-sm font-bold text-muted"><span>{draft.lineItems.length} {draft.lineItems.length === 1 ? "item" : "items"}</span><span>Price</span></div>
+				<div aria-hidden className="flex flex-wrap justify-between gap-x-2 gap-y-1 border-b border-border bg-field px-4 py-2 text-sm font-bold text-muted">
+					<span className="inline-flex items-center gap-2"><PencilLine size={15} /> Edit items</span><span>Price ({draft.currency})</span>
+				</div>
 				<ul className="divide-y divide-border">
 					{draft.lineItems.map((line, index) => (
 						<li
@@ -109,7 +112,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 												updateLine(draft, line.id, { needsReview: false }),
 											)
 										}
-										className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-lg border border-control bg-card px-2 text-sm font-bold text-accent transition-colors duration-150 hover:bg-accent-soft"
+										className={`${secondaryButton} min-w-14 text-accent`}
 										aria-label={`Mark ${line.name} as OK`}
 									>
 										✓ OK
@@ -118,6 +121,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 							) : null}
 
 							<div className="flex min-h-11 items-center gap-2">
+								<span aria-hidden className="font-money hidden w-5 shrink-0 text-sm text-muted min-[380px]:inline">{String(index + 1).padStart(2, "0")}</span>
 								<input
 									value={line.name}
 									aria-label={`Item ${index + 1} name${line.needsReview ? " (needs review)" : ""}`}
@@ -129,7 +133,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 											}),
 										)
 									}
-									className={`${textField} flex-1 bg-card px-2 font-medium`}
+									className={`${receiptField} flex-1 font-medium`}
 								/>
 								<input
 									inputMode="decimal"
@@ -150,7 +154,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 											}),
 										);
 									}}
-									className={`${textField} font-money w-24 px-2 text-right font-semibold`}
+									className={`${receiptField} font-money w-24 shrink-0 bg-field text-right font-semibold`}
 								/>
 							</div>
 						</li>

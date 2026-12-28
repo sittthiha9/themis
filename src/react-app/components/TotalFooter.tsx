@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import type { RoomSnapshot } from "../../../shared/schemas";
 import { formatMoney } from "../lib/money";
 import { Money } from "./Money";
-import { primaryButton, secondaryButton } from "./ReceiptDesign";
+import { iconButton, secondaryButton } from "./ReceiptDesign";
 import { ReceiptSheet } from "./ReceiptSheet";
 
 type Props = {
@@ -31,14 +31,14 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 						<button
 							type="button"
 							aria-label="Close breakdown"
-							className={`${secondaryButton} size-11 shrink-0 px-0`}
+							className={iconButton}
 							onClick={() => setOpen(false)}
 						>
 							<X size={18} aria-hidden />
 						</button>
 					</div>
 					<p className="mt-1 text-sm text-muted">Your dishes and share of the bill’s adjustments.</p>
-							<div className="mt-4 space-y-3 border-y border-control bg-card p-4 text-sm text-muted">
+							<div className="mt-4 space-y-3 rounded-2xl border border-border bg-card p-4 text-sm text-muted">
 								<div className="flex flex-wrap justify-between gap-x-2">
 									<span>Dishes</span>
 									<Money
@@ -69,7 +69,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 										−{formatMoney(share.discount, snapshot.currency)}
 									</span>
 								</div>
-								<div className="flex flex-wrap justify-between gap-x-2 border-t border-dashed border-control pt-3 text-base font-bold text-ink">
+								<div className="flex flex-wrap justify-between gap-x-2 rounded-lg bg-accent-soft p-3 text-base font-bold text-ink">
 									<span>Total</span>
 									<Money amount={total} currency={snapshot.currency} />
 								</div>
@@ -112,7 +112,7 @@ export function TotalFooter({ snapshot, participantId, onMarkPaid }: Props) {
 						type="button"
 						onClick={() => onMarkPaid(!isPaid)}
 						disabled={!isPaid && total <= 0}
-						className={isPaid ? `${secondaryButton} focus-visible:outline-mast-ink` : `${primaryButton} w-auto bg-mast-button text-mast-button-ink hover:bg-mast-button-hover focus-visible:outline-mast-ink`}
+						className={isPaid ? `${secondaryButton} focus-visible:outline-mast-ink` : "inline-flex min-h-12 items-center justify-center rounded-xl bg-mast-button px-4 py-2 text-sm font-bold text-mast-button-ink transition-colors duration-150 enabled:hover:bg-mast-button-hover focus-visible:outline-mast-ink disabled:cursor-not-allowed disabled:opacity-55"}
 					>
 						{isPaid ? <Check className="size-4 text-accent" aria-hidden /> : null}
 						{isPaid ? "Undo paid" : "Mark paid"}

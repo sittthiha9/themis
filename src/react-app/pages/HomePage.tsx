@@ -1,9 +1,9 @@
 import { ZodError } from "zod";
-import { ArrowLeft, ArrowRight, Camera, Check, ReceiptText } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ReceiptText, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "../components/AppShell";
 import { HostReviewForm } from "../components/HostReviewForm";
-import { primaryButton, ReceiptArtwork, secondaryButton, textField, Wordmark } from "../components/ReceiptDesign";
+import { DecoratedInput, primaryButton, ReceiptArtwork, secondaryButton, Wordmark } from "../components/ReceiptDesign";
 import { ReceiptParseSkeleton } from "../components/Skeleton";
 import { SharePanel } from "../components/SharePanel";
 import { loadPreferredName, saveRoomGuest } from "../lib/guest";
@@ -164,17 +164,18 @@ export function HomePage({ onOpenRoom }: Props) {
 			</header>
 
 			{step === "upload" || step === "parsing" || step === "review" ? (
-				<label className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 border-y border-border py-3">
-					<span className="text-sm font-bold text-ink">
-						Your name <span className="block font-normal text-muted">Shown to your table</span>
+				<label className="mt-5 block">
+					<span className="mb-2 flex flex-wrap justify-between gap-x-2 gap-y-1 text-sm font-bold text-ink">
+						Your name <span className="font-normal text-muted">Visible to guests</span>
 					</span>
-					<input
+					<DecoratedInput
+						icon={UserRound}
 						value={hostName}
 						onChange={(e) => setHostName(e.target.value)}
 						maxLength={80}
 						disabled={step === "parsing"}
 						autoComplete="nickname"
-						className={`${textField} bg-card disabled:opacity-70`}
+						placeholder="e.g. Alex"
 					/>
 				</label>
 			) : null}
@@ -190,8 +191,8 @@ export function HomePage({ onOpenRoom }: Props) {
 						className="hidden"
 						onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
 					/>
-					<button type="button" onClick={() => fileRef.current?.click()} className={`${primaryButton} justify-start`} aria-describedby="receipt-photo-note">
-						<Camera size={19} aria-hidden /> Upload receipt photo <ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
+					<button type="button" onClick={() => fileRef.current?.click()} className={`${primaryButton} min-h-14 justify-start gap-3`} aria-describedby="receipt-photo-note">
+						<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-fg/15"><Camera size={18} aria-hidden /></span> Upload receipt photo <ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
 					</button>
 					<p id="receipt-photo-note" className="mt-2 text-sm leading-relaxed text-muted">The photo picker opens an editable sample; it doesn’t read the image yet.</p>
 
@@ -199,9 +200,9 @@ export function HomePage({ onOpenRoom }: Props) {
 						type="button"
 						disabled={!hostName.trim()}
 						onClick={() => beginParse("sample-friday-dinner.jpg")}
-						className={`${secondaryButton} mt-3 w-full justify-start`}
+						className={`${secondaryButton} mt-3 min-h-14 w-full justify-start gap-3`}
 					>
-						<ReceiptText className="size-4 text-accent" aria-hidden />
+						<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><ReceiptText size={18} aria-hidden /></span>
 						Use sample Friday dinner <ArrowRight className="ml-auto size-4 text-accent" aria-hidden />
 					</button>
 				</section>
