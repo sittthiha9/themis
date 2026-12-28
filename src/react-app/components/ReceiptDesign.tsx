@@ -1,20 +1,21 @@
 import type { LucideIcon } from "lucide-react";
-import { useId, type ComponentPropsWithoutRef } from "react";
+import { useId, type ComponentPropsWithRef } from "react";
 
 export const primaryButton = "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg shadow-[0_2px_0_var(--accent-hover)] transition-[background-color,transform,box-shadow] duration-150 enabled:hover:bg-accent-hover enabled:active:translate-y-px enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none";
 export const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control bg-card px-4 py-2 text-sm font-semibold text-ink transition-[background-color,border-color,transform] duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55";
 export const iconButton = "grid size-11 shrink-0 place-items-center rounded-full border border-border bg-field text-ink transition-colors duration-150 enabled:hover:border-accent enabled:hover:bg-accent-soft";
-export const textField = "min-h-12 w-full min-w-0 rounded-xl border border-control bg-card px-3 py-2 text-base font-medium text-ink transition-[background-color,border-color] duration-150 placeholder:font-normal placeholder:text-muted enabled:hover:border-accent focus:border-accent focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-field disabled:text-muted";
-export const receiptField = "min-h-11 w-full min-w-0 rounded-lg border border-transparent border-b-control bg-transparent px-2 py-2 text-base text-ink transition-[background-color,border-color] duration-150 hover:bg-field focus:border-accent focus:bg-card focus-visible:outline-offset-1";
+export const textField = "min-h-12 w-full min-w-0 scroll-mb-24 rounded-lg border border-control bg-card px-3 py-2 text-base font-medium text-ink transition-colors duration-150 placeholder:font-normal placeholder:text-muted enabled:hover:border-accent focus:border-accent focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-field disabled:text-muted";
+export const receiptField = "min-h-11 w-full min-w-0 scroll-mb-24 rounded-md border border-control bg-card px-2 py-2 text-base text-ink transition-colors duration-150 hover:border-accent focus:border-accent focus-visible:outline-offset-1";
+export const nonBlankPattern = ".*\\S.*";
 
-type DecoratedInputProps = ComponentPropsWithoutRef<"input"> & { icon: LucideIcon };
+type DecoratedInputProps = ComponentPropsWithRef<"input"> & { icon: LucideIcon };
 
 export function DecoratedInput({ icon: Icon, className = "", ...props }: DecoratedInputProps) {
-	return <span className="group relative block min-w-0">
-		<input {...props} className={`${textField} pr-3 pl-11 ${className}`} />
-		<span className="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-muted group-focus-within:text-accent">
+	return <span className="group flex min-w-0 items-center rounded-lg border border-control bg-card transition-colors duration-150 hover:border-accent focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent has-disabled:bg-field">
+		<span className="pointer-events-none grid w-10 shrink-0 place-items-center text-muted group-focus-within:text-accent">
 			<Icon size={17} strokeWidth={1.85} aria-hidden />
 		</span>
+		<input {...props} className={`min-h-12 w-full min-w-0 scroll-mb-24 rounded-r-lg bg-transparent py-2 pr-3 text-base font-medium text-ink placeholder:font-normal placeholder:text-muted focus:outline-none disabled:cursor-not-allowed disabled:text-muted ${className}`} />
 	</span>;
 }
 

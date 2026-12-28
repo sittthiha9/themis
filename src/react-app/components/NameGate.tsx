@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, UserRound, UsersRound } from "lucide-react";
 import { AppShell } from "./AppShell";
-import { DecoratedInput, primaryButton, ReceiptEdge, Wordmark } from "./ReceiptDesign";
+import { DecoratedInput, nonBlankPattern, primaryButton, ReceiptEdge, Wordmark } from "./ReceiptDesign";
 
 type Props = {
 	initialName?: string;
@@ -36,7 +36,8 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 						</span>
 						<DecoratedInput
 							icon={UserRound}
-							autoFocus
+							required
+							pattern={nonBlankPattern}
 							value={name}
 							onChange={(e) => setName(e.target.value)}
 							maxLength={80}
@@ -46,7 +47,6 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 					</label>
 					<button
 						type="submit"
-						disabled={!trimmed}
 						className={primaryButton}
 					>
 						Join the table <ArrowRight size={18} aria-hidden />

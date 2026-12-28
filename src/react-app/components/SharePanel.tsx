@@ -11,6 +11,8 @@ type Props = {
 
 export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 	const [copied, setCopied] = useState(false);
+	const [copyFailed, setCopyFailed] = useState(false);
+	const linkInput = useRef<HTMLInputElement>(null);
 	const copyTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
@@ -25,6 +27,7 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 		try {
 			await navigator.clipboard.writeText(url);
 			setCopied(true);
+			setCopyFailed(false);
 			if (copyTimerRef.current != null) {
 				window.clearTimeout(copyTimerRef.current);
 			}
@@ -33,7 +36,10 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 				copyTimerRef.current = null;
 			}, 1600);
 		} catch {
-			/* ignore */
+			setCopied(false);
+			setCopyFailed(true);
+			linkInput.current?.focus();
+			linkInput.current?.select();
 		}
 	}
 
@@ -63,9 +69,10 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 			<div className="mt-4">
 				<label className="block">
 					<span className="mb-2 block text-sm font-bold text-ink">Room link</span>
-					<DecoratedInput icon={Link2} value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+					<DecoratedInput ref={linkInput} icon={Link2} value={url} readOnly type="text" onClick={(event) => event.currentTarget.select()} />
 				</label>
 				<p className="sr-only" role="status">{copied ? "Room link copied" : ""}</p>
+				{copyFailed && <p className="mt-2 text-sm text-warn-fg" role="status">Automatic copy is unavailable. Select and copy the link above.</p>}
 				<button type="button" onClick={copy} className={`${secondaryButton} mt-2 w-full ${copied ? "border-accent bg-accent-soft text-accent" : ""}`}>
 					{copied ? <Check className="size-4 text-accent" aria-hidden /> : <Copy className="size-4 text-accent" aria-hidden />}
 					{copied ? "Link copied" : "Copy room link"}

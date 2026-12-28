@@ -1,9 +1,9 @@
 import { ZodError } from "zod";
 import { ArrowLeft, ArrowRight, Camera, Check, ReceiptText, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AppShell } from "../components/AppShell";
 import { HostReviewForm } from "../components/HostReviewForm";
-import { DecoratedInput, primaryButton, ReceiptArtwork, secondaryButton, Wordmark } from "../components/ReceiptDesign";
+import { DecoratedInput, nonBlankPattern, primaryButton, ReceiptArtwork, secondaryButton, Wordmark } from "../components/ReceiptDesign";
 import { ReceiptParseSkeleton } from "../components/Skeleton";
 import { SharePanel } from "../components/SharePanel";
 import { loadPreferredName, saveRoomGuest } from "../lib/guest";
@@ -30,6 +30,8 @@ export function HomePage({ onOpenRoom }: Props) {
 	const fileRef = useRef<HTMLInputElement>(null);
 	const parseTimerRef = useRef<number | null>(null);
 	const stepHeading = useRef<HTMLHeadingElement>(null);
+	const reviewForm = useId();
+	const nameHint = useId();
 	const [step, setStep] = useState<Step>("upload");
 	const [hostName, setHostName] = useState(loadPreferredName() || "Alex");
 	const [draft, setDraft] = useState<ReviewDraft | null>(null);
@@ -166,10 +168,15 @@ export function HomePage({ onOpenRoom }: Props) {
 			{step === "upload" || step === "parsing" || step === "review" ? (
 				<label className="mt-5 block">
 					<span className="mb-2 flex flex-wrap justify-between gap-x-2 gap-y-1 text-sm font-bold text-ink">
-						Your name <span className="font-normal text-muted">Visible to guests</span>
+						Your name <span id={nameHint} className="font-normal text-muted">Visible to guests</span>
 					</span>
 					<DecoratedInput
 						icon={UserRound}
+						aria-label="Your name"
+						aria-describedby={nameHint}
+						form={step === "review" ? reviewForm : undefined}
+						required={step === "review"}
+						pattern={nonBlankPattern}
 						value={hostName}
 						onChange={(e) => setHostName(e.target.value)}
 						maxLength={80}
@@ -189,7 +196,10 @@ export function HomePage({ onOpenRoom }: Props) {
 						accept="image/*"
 						capture="environment"
 						className="hidden"
-						onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+						onChange={(e) => {
+							onFileChange(e.currentTarget.files?.[0] ?? null);
+							e.currentTarget.value = "";
+						}}
 					/>
 					<button type="button" onClick={() => fileRef.current?.click()} className={`${primaryButton} min-h-14 justify-start gap-3`} aria-describedby="receipt-photo-note">
 						<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-fg/15"><Camera size={18} aria-hidden /></span> Upload receipt photo <ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
@@ -215,7 +225,10 @@ export function HomePage({ onOpenRoom }: Props) {
 			) : null}
 
 			{step === "review" && draft ? (
-				<section className="animate-fade-up mt-4 space-y-4">
+				<form id={reviewForm} className="animate-fade-up mt-4 space-y-4" onSubmit={(event) => {
+					event.preventDefault();
+					void openRoom();
+				}}>
 					<HostReviewForm draft={draft} onChange={setDraft} />
 					{error ? (
 						<p className="rounded-lg border border-warn/50 bg-warn-soft p-3 text-sm font-medium text-warn-fg" role="alert">
@@ -234,12 +247,12 @@ export function HomePage({ onOpenRoom }: Props) {
 					>
 						<ArrowLeft size={16} aria-hidden /> Back
 					</button>
-					<button type="button" disabled={busy || !hostName.trim()} onClick={openRoom} className={`${primaryButton} flex-1`}>
+					<button type="submit" disabled={busy} className={`${primaryButton} flex-1`}>
 						{busy ? "Opening room…" : "Open live room"}
 						<ArrowRight size={16} aria-hidden />
 					</button>
 					</div>
-				</section>
+				</form>
 			) : null}
 
 			{step === "share" && created ? (
