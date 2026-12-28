@@ -1,8 +1,9 @@
 import { ZodError } from "zod";
-import { ArrowRight, Camera, ReceiptText, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ReceiptText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "../components/AppShell";
 import { HostReviewForm } from "../components/HostReviewForm";
+import { primaryButton, ReceiptArtwork, secondaryButton, textField, Wordmark } from "../components/ReceiptDesign";
 import { ReceiptParseSkeleton } from "../components/Skeleton";
 import { SharePanel } from "../components/SharePanel";
 import { loadPreferredName, saveRoomGuest } from "../lib/guest";
@@ -14,6 +15,7 @@ import {
 } from "../lib/reviewDraft";
 
 type Step = "upload" | "parsing" | "review" | "share";
+const stages = ["Receipt", "Review", "Invite"];
 
 type CreatedRoom = {
 	roomId: string;
@@ -117,46 +119,55 @@ export function HomePage({ onOpenRoom }: Props) {
 	}
 
 	return (
-		<AppShell className="pt-8 pb-12">
-			<header className="animate-fade-up">
-				<div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold tracking-wide text-ink uppercase">
-					<ReceiptText className="h-3.5 w-3.5 text-accent" />
-					Themis
+		<AppShell className="pt-6 pb-10 sm:pt-10">
+			<header>
+				<div className="flex items-center justify-between gap-2 border-b border-border pb-4">
+					<Wordmark />
+					<span className="text-right text-sm font-medium text-muted">Dinner bill splitter</span>
 				</div>
-				<h1 className="mt-5 text-3xl leading-tight font-semibold tracking-tight text-ink">
-					{step === "upload" && "Snap the receipt"}
-					{step === "parsing" && "Reading the bill…"}
-					{step === "review" && "Host review"}
-					{step === "share" && "Room is ready"}
+				<ol aria-label="Bill setup progress" className="mt-4 grid grid-cols-3 gap-2">
+					{stages.map((label, index) => {
+						const current = step === "share" ? 2 : step === "review" ? 1 : 0;
+						return <li key={label} aria-current={index === current ? "step" : undefined} className={`flex items-center gap-1.5 border-t-2 pt-2 text-sm ${index <= current ? "border-accent font-bold text-ink" : "border-border font-medium text-muted"}`}>
+							{index < current ? <Check size={14} className="text-accent" aria-hidden /> : <span className="font-money text-xs text-muted" aria-hidden>0{index + 1}</span>} {label}
+						</li>;
+					})}
+				</ol>
+				<h1 className="mt-6 text-[clamp(2rem,8.8vw,2.75rem)] leading-[1.08] font-extrabold tracking-[-.055em] text-ink">
+					{step === "upload" && "Split the dinner bill."}
+					{step === "parsing" && "Preparing the receipt…"}
+					{step === "review" && "Review the receipt."}
+					{step === "share" && "Your table is ready."}
 				</h1>
-				<p className="mt-2 text-sm text-muted">
+				<p className="mt-2 text-sm leading-relaxed text-muted">
 					{step === "upload" &&
-						"Upload a photo or jump in with a sample dinner to test the live split."}
+						"Share one bill. Everyone claims what they had and sees their share."}
 					{step === "parsing" &&
-						`Extracting line items from ${previewName ?? "your receipt"}.`}
+						<>Loading sample items for <span className="font-semibold break-all text-ink">{previewName ?? "your receipt"}</span>.</>}
 					{step === "review" &&
-						"Confirm prices, clear flagged lines, then open a shareable room."}
-					{step === "share" && "Send the QR or link — guests join with just a name."}
+						"Check the prices and confirm any flagged items before inviting the table."}
+					{step === "share" && "Invite your guests, then open the live bill to claim what you had."}
 				</p>
 			</header>
 
 			{step === "upload" || step === "parsing" || step === "review" ? (
-				<label className="animate-fade-up-delay mt-6 block">
-					<span className="mb-2 block text-[11px] font-semibold tracking-wide text-muted uppercase">
-						Your name
+				<label className="mt-6 block">
+					<span className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 text-sm font-bold text-ink">
+						Your name <span className="font-normal text-muted">Shown to your table</span>
 					</span>
 					<input
 						value={hostName}
 						onChange={(e) => setHostName(e.target.value)}
 						maxLength={80}
 						disabled={step === "parsing"}
-						className="h-11 w-full rounded-xl border border-border bg-card px-4 text-base text-ink outline-none ring-accent transition-colors duration-150 focus:ring-2 disabled:opacity-60"
+						autoComplete="nickname"
+						className={`${textField} bg-card disabled:opacity-70`}
 					/>
 				</label>
 			) : null}
 
 			{step === "upload" ? (
-				<section className="animate-fade-up-delay mt-6 space-y-3">
+				<section className="mt-4 space-y-3" aria-label="Start with a receipt">
 					<input
 						ref={fileRef}
 						type="file"
@@ -165,26 +176,24 @@ export function HomePage({ onOpenRoom }: Props) {
 						className="hidden"
 						onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
 					/>
-					<button
-						type="button"
-						onClick={() => fileRef.current?.click()}
-						className="flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card px-4 py-6 text-center transition-colors duration-150 hover:border-accent hover:bg-accent-soft/40"
-					>
-						<span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
-							<Camera className="h-5 w-5" />
-						</span>
-						<span className="text-sm font-semibold text-ink">Upload receipt photo</span>
-						<span className="text-xs text-muted">JPG or PNG · stays on-device for now</span>
-					</button>
+					<div className="rounded-2xl bg-mast p-4 text-mast-ink">
+						<div className="rounded-xl border border-dashed border-mast-border px-3 py-3 text-center">
+							<ReceiptArtwork />
+							<button type="button" onClick={() => fileRef.current?.click()} className="mx-auto mt-2 flex min-h-12 w-full max-w-64 items-center justify-center gap-2 rounded-lg bg-mast-button px-4 py-2 text-sm font-extrabold text-mast-button-ink transition-[background-color,transform] duration-150 hover:bg-mast-button-hover active:scale-[.98] focus-visible:outline-mast-ink" aria-describedby="receipt-photo-note">
+								<Camera size={19} aria-hidden /> Upload receipt photo
+							</button>
+							<p id="receipt-photo-note" className="mx-auto mt-2 max-w-64 text-sm leading-relaxed text-mast-muted">Choose or take a photo. This version opens an editable sample instead of reading the image.</p>
+						</div>
+					</div>
 
 					<button
 						type="button"
 						disabled={!hostName.trim()}
 						onClick={() => beginParse("sample-friday-dinner.jpg")}
-						className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-ink transition-colors duration-150 disabled:opacity-40"
+						className={`${secondaryButton} w-full`}
 					>
-						<Sparkles className="h-4 w-4 text-accent" />
-						Use sample Friday dinner
+						<ReceiptText className="size-4 text-accent" aria-hidden />
+						Use sample Friday dinner <ArrowRight className="ml-auto size-4 text-accent" aria-hidden />
 					</button>
 				</section>
 			) : null}
@@ -199,7 +208,7 @@ export function HomePage({ onOpenRoom }: Props) {
 				<section className="animate-fade-up mt-6 space-y-4">
 					<HostReviewForm draft={draft} onChange={setDraft} />
 					{error ? (
-						<p className="text-sm text-warn-fg" role="alert">
+						<p className="rounded-lg border border-warn/50 bg-warn-soft p-3 text-sm font-medium text-warn-fg" role="alert">
 							{error}
 						</p>
 					) : null}
@@ -207,7 +216,7 @@ export function HomePage({ onOpenRoom }: Props) {
 						type="button"
 						disabled={busy || !hostName.trim()}
 						onClick={openRoom}
-						className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-base font-semibold text-accent-fg transition-opacity duration-150 disabled:opacity-40"
+						className={primaryButton}
 					>
 						{busy ? "Opening room…" : "Open live room"}
 						<ArrowRight className="h-4 w-4" />
@@ -219,9 +228,9 @@ export function HomePage({ onOpenRoom }: Props) {
 							setDraft(null);
 							setError(null);
 						}}
-						className="min-h-11 w-full text-sm font-medium text-muted"
+						className={`${secondaryButton} w-full`}
 					>
-						Back
+						<ArrowLeft size={16} aria-hidden /> Back
 					</button>
 				</section>
 			) : null}
@@ -232,7 +241,7 @@ export function HomePage({ onOpenRoom }: Props) {
 					<button
 						type="button"
 						onClick={() => onOpenRoom(created.roomId)}
-						className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-base font-semibold text-accent-fg"
+						className={primaryButton}
 					>
 						Enter live room
 						<ArrowRight className="h-4 w-4" />

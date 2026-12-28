@@ -10,6 +10,16 @@
 	--color-accent: var(--accent);
 	--color-accent-soft: var(--accent-soft);
 	--color-accent-fg: var(--accent-fg);
+	--color-accent-hover: var(--accent-hover);
+	--color-control: var(--control);
+	--color-field: var(--field);
+	--color-mast: var(--mast);
+	--color-mast-ink: var(--mast-ink);
+	--color-mast-muted: var(--mast-muted);
+	--color-mast-border: var(--mast-border);
+	--color-mast-button: var(--mast-button);
+	--color-mast-button-hover: var(--mast-button-hover);
+	--color-mast-button-ink: var(--mast-button-ink);
 	--color-warn: var(--warn);
 	--color-warn-soft: var(--warn-soft);
 	--color-warn-fg: var(--warn-fg);
@@ -21,29 +31,35 @@
 :root {
 	color-scheme: light dark;
 
-	/* Light — warm paper + emerald fintech */
-	--canvas: #faf9f6;
-	--card: #ffffff;
-	--surface: #ffffff;
-	--ink: #18181b;
-	--muted: #71717a;
-	--border: #e4e4e7;
-	--accent: #059669;
-	--accent-soft: #ecfdf5;
+	--canvas: #f5f3eb;
+	--card: #fffef9;
+	--surface: #fffef9;
+	--ink: #1e2c24;
+	--muted: #49584d;
+	--border: #d9ddd0;
+	--control: #78867a;
+	--field: #f8f8f1;
+	--accent: #28604a;
+	--accent-soft: #e5f0e5;
 	--accent-fg: #ffffff;
-	--warn: #d97706;
-	--warn-soft: #fffbeb;
-	--warn-fg: #92400e;
-	--online: #059669;
+	--accent-hover: #1f4e3c;
+	--mast: #203c30;
+	--mast-ink: #fff9e9;
+	--mast-muted: #e5ecdd;
+	--mast-border: #95b6a1;
+	--mast-button: #f5dfb9;
+	--mast-button-hover: #fff1d9;
+	--mast-button-ink: #24362a;
+	--warn: #8d531b;
+	--warn-soft: #fff0d5;
+	--warn-fg: #704017;
+	--online: #28754c;
 
 	font-family: var(--font-sans);
 	line-height: 1.45;
 	font-weight: 400;
 	color: var(--ink);
 	background-color: var(--canvas);
-	background-image:
-		radial-gradient(900px 420px at 0% -5%, rgb(5 150 105 / 0.06), transparent 55%),
-		radial-gradient(700px 380px at 100% 0%, rgb(217 119 6 / 0.05), transparent 50%);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
@@ -52,24 +68,22 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		/* Charcoal surfaces — never pure black */
-		--canvas: #111113;
-		--card: #1b1b1f;
-		--surface: #1b1b1f;
-		--ink: #f4f4f5;
-		--muted: #a1a1aa;
-		--border: #2e2e33;
-		--accent: #34d399;
-		--accent-soft: #064e3b;
-		--accent-fg: #052e16;
-		--warn: #fbbf24;
-		--warn-soft: #422006;
-		--warn-fg: #fde68a;
-		--online: #34d399;
-
-		background-image:
-			radial-gradient(900px 420px at 0% -5%, rgb(52 211 153 / 0.07), transparent 55%),
-			radial-gradient(700px 380px at 100% 0%, rgb(251 191 36 / 0.05), transparent 50%);
+		--canvas: #151c18;
+		--card: #202b24;
+		--surface: #26332b;
+		--ink: #f2f3e9;
+		--muted: #c0cdc1;
+		--border: #49594d;
+		--control: #8da195;
+		--field: #1a251e;
+		--accent: #a2ddba;
+		--accent-soft: #2c4336;
+		--accent-fg: #162d21;
+		--accent-hover: #bbe9cd;
+		--warn: #efbb73;
+		--warn-soft: #443321;
+		--warn-fg: #ffdb9d;
+		--online: #8ce3a9;
 	}
 }
 
@@ -83,32 +97,24 @@ body,
 	min-height: 100%;
 }
 
-body {
-	margin: 0;
-	min-width: 320px;
+@layer base {
+	body { margin: 0; }
+	button:not(:disabled) { cursor: pointer; }
+	:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
 
-button,
-input {
-	font: inherit;
-}
-
-button {
-	cursor: pointer;
-}
-
-.font-money {
+@utility font-money {
 	font-family: var(--font-mono);
 	font-variant-numeric: tabular-nums;
 }
 
-.receipt-divider {
+@utility receipt-divider {
 	border: none;
 	border-top: 1px dashed var(--border);
 	margin: 0;
 }
 
-.skeleton {
+@utility skeleton {
 	background: linear-gradient(
 		90deg,
 		color-mix(in oklab, var(--border) 55%, transparent) 0%,
@@ -140,11 +146,11 @@ button {
 }
 
 .animate-fade-up {
-	animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: fade-up 150ms ease-out both;
 }
 
 .animate-fade-up-delay {
-	animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+	animation: fade-up 150ms ease-out both;
 }
 
 @keyframes toast-in {
@@ -159,5 +165,29 @@ button {
 }
 
 .animate-toast-in {
-	animation: toast-in 0.25s ease-out both;
+	animation: toast-in 150ms ease-out both;
+}
+
+@utility receipt-sheet {
+	opacity: 0;
+	translate: 0 1rem;
+	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
+	&[open] { opacity: 1; translate: 0 0; }
+	&::backdrop {
+		background: rgb(10 19 14 / 0);
+		transition: background 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
+	}
+	&[open]::backdrop { background: rgb(10 19 14 / .58); }
+	@starting-style {
+		&[open] { opacity: 0; translate: 0 1rem; }
+		&[open]::backdrop { background: rgb(10 19 14 / 0); }
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after, *::backdrop {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

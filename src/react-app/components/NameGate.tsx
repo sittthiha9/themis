@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { ArrowRight, UsersRound } from "lucide-react";
 import { AppShell } from "./AppShell";
+import { primaryButton, textField, Wordmark } from "./ReceiptDesign";
 
 type Props = {
 	initialName?: string;
@@ -11,20 +13,20 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 	const trimmed = name.trim();
 
 	return (
-		<AppShell className="justify-end pb-10">
+		<AppShell className="justify-center py-8">
 			<div className="w-full">
-				<p className="text-xs font-semibold tracking-[0.18em] text-muted uppercase">
-					Themis
-				</p>
-				<h1 className="mt-3 text-3xl leading-tight font-semibold tracking-tight text-ink">
-					What should we call you?
+				<div className="border-b border-border pb-4"><Wordmark /></div>
+				<div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+				<span className="grid size-12 place-items-center rounded-xl bg-accent-soft text-accent"><UsersRound size={24} aria-hidden /></span>
+				<h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-[-.05em] text-ink">
+					Join the table.
 				</h1>
 				<p className="mt-2 text-sm text-muted">
-					No account needed. Your name sticks on this device so a refresh keeps your seat.
+					Pick a name your tablemates will recognize. No account needed; this browser remembers your seat.
 				</p>
 
 				<form
-					className="mt-8 space-y-4"
+					className="mt-6 space-y-4"
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (!trimmed) return;
@@ -32,7 +34,7 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 					}}
 				>
 					<label className="block">
-						<span className="mb-2 block text-[11px] font-semibold tracking-wide text-muted uppercase">
+						<span className="mb-2 block text-sm font-bold text-ink">
 							Display name
 						</span>
 						<input
@@ -41,17 +43,19 @@ export function NameGate({ initialName = "", onSubmit }: Props) {
 							onChange={(e) => setName(e.target.value)}
 							maxLength={80}
 							placeholder="e.g. Jordan"
-							className="h-12 w-full rounded-xl border border-border bg-card px-4 text-lg text-ink outline-none ring-accent focus:ring-2"
+							autoComplete="nickname"
+							className={textField}
 						/>
 					</label>
 					<button
 						type="submit"
 						disabled={!trimmed}
-						className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent text-base font-semibold text-accent-fg disabled:opacity-40"
+						className={primaryButton}
 					>
-						Join the table
+						Join the table <ArrowRight size={18} aria-hidden />
 					</button>
 				</form>
+				</div>
 			</div>
 		</AppShell>
 	);

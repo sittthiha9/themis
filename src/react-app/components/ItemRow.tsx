@@ -38,11 +38,11 @@ export function ItemRow({
 		<article
 			className={`rounded-xl border bg-card transition-[border-color,background-color,box-shadow] duration-150 ${
 				settled
-					? "border-accent/50 bg-accent-soft/25"
+					? "border-accent/55 bg-accent-soft"
 					: claimed
-						? "border-accent bg-accent-soft/40 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_25%,transparent)]"
+						? "border-accent bg-accent-soft"
 						: item.claims.length === 0
-							? "border-dashed border-border"
+							? "border-dashed border-control"
 							: "border-border"
 			}`}
 		>
@@ -50,45 +50,47 @@ export function ItemRow({
 				type="button"
 				onClick={onToggle}
 				disabled={claimsLocked}
+				aria-pressed={claimed}
 				title={claimsLocked ? "Unmark paid before changing claims" : undefined}
-				className="flex min-h-11 w-full items-center gap-3 px-3.5 py-3 text-left disabled:cursor-not-allowed disabled:opacity-60"
+				className="flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150 enabled:hover:bg-accent-soft/65 disabled:cursor-not-allowed"
 			>
 				<span
-					className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
+					className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
 						claimed
 							? "border-accent bg-accent text-accent-fg"
-							: "border-border bg-card text-transparent"
+							: "border-control bg-card text-muted"
 					}`}
 					aria-hidden
 				>
-					<Check className="h-3.5 w-3.5" strokeWidth={3} />
+					{claimed ? <Check className="size-3.5" strokeWidth={3} /> : <Plus className="size-3.5" strokeWidth={2} />}
 				</span>
 
 				<div className="min-w-0 flex-1">
-					<div className="flex items-start justify-between gap-3">
-						<p className="font-medium text-ink">{item.name}</p>
+					<div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+						<p className="min-w-0 flex-1 font-bold break-words text-ink">{item.name}</p>
 						<Money
 							amount={item.amount}
 							currency={currency}
-							className="shrink-0 text-sm font-semibold text-ink transition-opacity duration-150"
+							className="ml-auto shrink-0 text-sm font-semibold text-ink"
 						/>
 					</div>
 
-					<div className="mt-1.5 flex min-h-5 flex-wrap items-center gap-2">
+					<div className="mt-1 flex min-h-5 flex-wrap items-center gap-2">
 						{settled ? (
-							<span className="inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent uppercase">
+							<span className="inline-flex items-center gap-1 rounded-full border border-accent/50 bg-card px-2 py-0.5 text-xs font-bold text-accent">
+								<Check size={12} aria-hidden />
 								Settled
 							</span>
 						) : claimed ? (
-							<span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-fg uppercase">
-								Claimed
+							<span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-fg">
+								Your claim
 							</span>
 						) : null}
 						{claimPeople.length > 0 ? (
 							<ClaimAvatars people={claimPeople} selfId={selfId} />
 						) : (
-							<span className="text-xs text-muted">
-								{claimsLocked ? "Unmark paid to claim" : "Tap to claim"}
+							<span className="text-sm text-muted">
+								{claimsLocked ? "Unmark paid to claim" : "Unclaimed"}
 							</span>
 						)}
 					</div>
@@ -96,15 +98,15 @@ export function ItemRow({
 			</button>
 
 			{claimed ? (
-				<div className="flex min-h-11 items-center justify-between border-t border-border px-3.5 py-2">
-					<span className="text-xs font-medium tracking-wide text-muted uppercase">
-						Portion
+				<div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-accent/25 px-3 py-2">
+					<span className="text-sm font-semibold text-ink">
+						Your portion
 					</span>
 					<div className="flex items-center gap-1.5">
 						<button
 							type="button"
 							aria-label="Decrease portion"
-							className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-ink transition-colors duration-150 disabled:opacity-35"
+							className="grid size-11 place-items-center rounded-lg border border-control bg-card text-ink transition-colors duration-150 enabled:hover:bg-field disabled:opacity-55"
 							disabled={claimsLocked || (myClaim?.weight ?? 1) <= 1}
 							onClick={(e) => {
 								e.stopPropagation();
@@ -119,7 +121,7 @@ export function ItemRow({
 						<button
 							type="button"
 							aria-label="Increase portion"
-							className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-ink transition-colors duration-150 disabled:opacity-35"
+							className="grid size-11 place-items-center rounded-lg border border-control bg-card text-ink transition-colors duration-150 enabled:hover:bg-field disabled:opacity-55"
 							disabled={claimsLocked}
 							onClick={(e) => {
 								e.stopPropagation();

@@ -1,4 +1,4 @@
-import { AlertTriangle, CircleCheck } from "lucide-react";
+import { AlertTriangle, CircleCheck, ReceiptText } from "lucide-react";
 import { centsToInput, parseMoneyInput } from "../lib/money";
 import {
 	draftComputedTotal,
@@ -7,6 +7,7 @@ import {
 	type ReviewLine,
 } from "../lib/reviewDraft";
 import { Money } from "./Money";
+import { textField } from "./ReceiptDesign";
 import { ReceiptTotals } from "./ReceiptTotals";
 
 type Props = {
@@ -36,7 +37,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 	return (
 		<div className="space-y-4">
 			{flagged > 0 ? (
-				<div className="flex items-start gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-warn-fg">
+				<div className="flex items-start gap-3 rounded-xl border border-warn/55 bg-warn-soft p-4 text-warn-fg">
 					<AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
 					<div>
 						<p className="text-sm font-semibold">
@@ -44,19 +45,19 @@ export function HostReviewForm({ draft, onChange }: Props) {
 								? "1 line needs a quick check"
 								: `${flagged} lines need a quick check`}
 						</p>
-						<p className="text-sm opacity-90">
-							Edit the value, or tap ✓ OK on the review pill when it looks right.
+						<p className="mt-1 text-sm">
+							Edit the item, or tap ✓ OK to confirm it as written.
 						</p>
 					</div>
 				</div>
 			) : null}
 
 			{mismatch ? (
-				<div className="flex items-start gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-warn-fg">
+				<div role="alert" className="flex items-start gap-3 rounded-xl border border-l-4 border-warn bg-warn-soft p-4 text-warn-fg">
 					<AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
 					<div>
-						<p className="text-sm font-semibold">Math mismatch</p>
-						<p className="text-sm opacity-90">
+						<p className="text-base font-bold">Receipt totals don’t match</p>
+						<p className="mt-1 text-sm">
 							Computed total{" "}
 							<Money amount={total} currency={draft.currency} className="font-semibold" />{" "}
 							doesn’t match the printed{" "}
@@ -71,32 +72,34 @@ export function HostReviewForm({ draft, onChange }: Props) {
 				</div>
 			) : null}
 
-			<section className="overflow-hidden rounded-2xl border border-border bg-card">
-				<div className="border-b border-border px-4 py-3">
+			<section className="rounded-2xl border border-border bg-card shadow-sm" aria-label="Editable receipt">
+				<div className="rounded-t-2xl border-b border-dashed border-control bg-accent-soft p-4">
+					<h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink"><ReceiptText size={19} className="text-accent" aria-hidden /> Bill details</h2>
 					<label className="block">
-						<span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+						<span className="mb-1 block text-sm font-semibold text-muted">
 							Bill title
 						</span>
 						<input
 							value={draft.title}
 							onChange={(e) => onChange({ ...draft, title: e.target.value })}
-							className="mt-1 w-full border-0 bg-transparent text-lg font-semibold text-ink outline-none"
+							className={`${textField} bg-card font-semibold`}
 						/>
 					</label>
 				</div>
 
+				<div aria-hidden className="flex justify-between gap-2 border-b border-border px-4 py-2 text-sm font-bold text-muted"><span>Item</span><span>Price</span></div>
 				<ul className="divide-y divide-border">
-					{draft.lineItems.map((line) => (
+					{draft.lineItems.map((line, index) => (
 						<li
 							key={line.id}
-							className={`px-3 py-2 transition-colors duration-150 ${
-								line.needsReview ? "bg-warn-soft/60" : ""
+							className={`px-4 py-2 transition-colors duration-150 ${
+								line.needsReview ? "bg-warn-soft" : ""
 							}`}
 						>
 							{line.needsReview ? (
-								<div className="mb-2 flex items-center gap-2 px-1 pt-1">
-									<AlertTriangle className="h-4 w-4 text-warn" aria-hidden />
-									<span className="inline-flex items-center rounded-full border border-warn/40 bg-card px-2 py-0.5 text-[10px] font-semibold tracking-wide text-warn-fg uppercase">
+								<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+									<span className="inline-flex items-center gap-1.5 rounded-full border border-warn/55 bg-card px-2 py-1 text-xs font-bold tracking-wide text-warn-fg uppercase">
+										<AlertTriangle className="size-3.5" aria-hidden />
 										Check line
 									</span>
 									<button
@@ -106,7 +109,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 												updateLine(draft, line.id, { needsReview: false }),
 											)
 										}
-										className="inline-flex items-center rounded-full border border-accent/40 bg-accent-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent uppercase transition-colors duration-150"
+										className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-lg border border-control bg-card px-2 text-sm font-bold text-accent transition-colors duration-150 hover:bg-accent-soft"
 										aria-label={`Mark ${line.name} as OK`}
 									>
 										✓ OK
@@ -117,7 +120,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 							<div className="flex min-h-11 items-center gap-2">
 								<input
 									value={line.name}
-									aria-label={`Item name${line.needsReview ? " (needs review)" : ""}`}
+									aria-label={`Item ${index + 1} name${line.needsReview ? " (needs review)" : ""}`}
 									onChange={(e) =>
 										onChange(
 											updateLine(draft, line.id, {
@@ -126,7 +129,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 											}),
 										)
 									}
-									className="min-h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink outline-none transition-colors duration-150 focus:border-border focus:bg-canvas"
+									className={`${textField} flex-1 bg-card px-2 font-medium`}
 								/>
 								<input
 									inputMode="decimal"
@@ -147,17 +150,18 @@ export function HostReviewForm({ draft, onChange }: Props) {
 											}),
 										);
 									}}
-									className="font-money h-11 w-[5.75rem] rounded-lg border border-border bg-canvas px-2 text-right text-sm font-semibold tabular-nums text-ink outline-none ring-accent focus:ring-2"
+									className={`${textField} font-money w-24 px-2 text-right font-semibold`}
 								/>
 							</div>
 						</li>
 					))}
 				</ul>
 
-				<div className="space-y-3 px-4 py-4">
+				<div className="space-y-4 rounded-b-2xl border-t border-border p-4">
+					<h3 className="text-base font-bold text-ink">Adjustments</h3>
 					<div className="grid grid-cols-3 gap-2">
 						<label className="block">
-							<span className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+							<span className="text-sm font-semibold text-muted">
 								Tax
 							</span>
 							<input
@@ -172,11 +176,11 @@ export function HostReviewForm({ draft, onChange }: Props) {
 									}
 									onChange({ ...draft, tax: parsed });
 								}}
-								className="font-money mt-1 h-11 w-full rounded-lg border border-border bg-canvas px-2 text-right text-sm tabular-nums outline-none ring-accent focus:ring-2"
+								className={`${textField} font-money mt-1 px-2 text-right`}
 							/>
 						</label>
 						<label className="block">
-							<span className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+							<span className="text-sm font-semibold text-muted">
 								Service
 							</span>
 							<input
@@ -191,11 +195,11 @@ export function HostReviewForm({ draft, onChange }: Props) {
 									}
 									onChange({ ...draft, serviceCharge: parsed });
 								}}
-								className="font-money mt-1 h-11 w-full rounded-lg border border-border bg-canvas px-2 text-right text-sm tabular-nums outline-none ring-accent focus:ring-2"
+								className={`${textField} font-money mt-1 px-2 text-right`}
 							/>
 						</label>
 						<label className="block">
-							<span className="text-[10px] font-semibold tracking-wide text-muted uppercase">
+							<span className="text-sm font-semibold text-muted">
 								Discount
 							</span>
 							<input
@@ -210,7 +214,7 @@ export function HostReviewForm({ draft, onChange }: Props) {
 									}
 									onChange({ ...draft, discount: parsed });
 								}}
-								className="font-money mt-1 h-11 w-full rounded-lg border border-border bg-canvas px-2 text-right text-sm tabular-nums outline-none ring-accent focus:ring-2"
+								className={`${textField} font-money mt-1 px-2 text-right`}
 							/>
 						</label>
 					</div>
@@ -227,8 +231,8 @@ export function HostReviewForm({ draft, onChange }: Props) {
 			</section>
 
 			{flagged === 0 && !mismatch ? (
-				<p className="flex items-center gap-2 text-sm text-accent">
-					<CircleCheck className="h-4 w-4" />
+				<p className="flex items-center gap-2 rounded-xl bg-accent-soft px-4 py-3 text-sm font-semibold text-accent">
+					<CircleCheck className="size-4 shrink-0" aria-hidden />
 					Looks good — ready to open the room.
 				</p>
 			) : null}

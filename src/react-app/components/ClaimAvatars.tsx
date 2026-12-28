@@ -16,19 +16,20 @@ export function ClaimAvatars({ people, selfId, max = 4 }: Props) {
 	const extra = people.length - shown.length;
 
 	return (
-		<div className="flex items-center">
+		<div className="flex items-center pr-1">
 			{shown.map((p, i) => (
 				<div
 					key={p.id}
 					title={`${p.id === selfId ? "You" : p.name}${p.isPaid ? " · paid" : ""}`}
-					className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[9px] font-semibold text-white"
+					className="relative flex size-7 items-center justify-center rounded-full border-2 border-card text-xs font-bold text-white"
 					style={{
-						background: colorFor(p.id),
-						marginLeft: i === 0 ? 0 : -6,
+						background: `color-mix(in srgb, ${colorFor(p.id)} 59%, #111c17)`,
+						marginLeft: i === 0 ? 0 : -7,
 						zIndex: shown.length - i,
 					}}
 				>
-					{initials(p.name)}
+					<span className="sr-only">{p.id === selfId ? "You" : p.name}{p.isPaid ? ", paid" : ""}</span>
+					<span aria-hidden>{initials(p.name)}</span>
 					{p.isPaid ? (
 						<span
 							className="absolute -right-0.5 -bottom-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-accent text-accent-fg ring-2 ring-card"
@@ -40,7 +41,7 @@ export function ClaimAvatars({ people, selfId, max = 4 }: Props) {
 				</div>
 			))}
 			{extra > 0 ? (
-				<span className="ml-1 text-[10px] font-medium text-muted">+{extra}</span>
+				<span className="ml-1 text-xs font-semibold text-muted" aria-label={`${extra} more claimants`}>+{extra}</span>
 			) : null}
 		</div>
 	);

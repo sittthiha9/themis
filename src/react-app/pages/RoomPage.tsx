@@ -1,10 +1,12 @@
-import { Link2, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Link2, LoaderCircle, ReceiptText } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { AppShell } from "../components/AppShell";
 import { ItemRow } from "../components/ItemRow";
 import { Money } from "../components/Money";
 import { NameGate } from "../components/NameGate";
 import { PresenceAvatars } from "../components/PresenceAvatars";
+import { secondaryButton, Wordmark } from "../components/ReceiptDesign";
+import { ReceiptSheet } from "../components/ReceiptSheet";
 import { ReceiptTotals } from "../components/ReceiptTotals";
 import { SharePanel } from "../components/SharePanel";
 import { TotalFooter } from "../components/TotalFooter";
@@ -22,6 +24,7 @@ type Props = {
 
 export function RoomPage({ roomId }: Props) {
 	const [showShare, setShowShare] = useState(false);
+	const inviteSheetId = useId();
 
 	const status = useRoomStore((s) => s.status);
 	const error = useRoomStore((s) => s.error);
@@ -67,11 +70,12 @@ export function RoomPage({ roomId }: Props) {
 
 	if (status === "closed") {
 		return (
-			<AppShell className="items-center justify-center gap-3 px-6 text-center">
-				<p className="text-base font-semibold text-ink">Room unavailable</p>
-				<p className="text-sm text-muted">
-					{error ?? "This room was not found or has expired."}
-				</p>
+			<AppShell className="justify-center py-8">
+				<section className="rounded-2xl border border-border bg-card p-6">
+					<Wordmark />
+					<h1 className="mt-6 text-2xl font-extrabold tracking-tight text-ink">Room unavailable</h1>
+					<p className="mt-2 text-sm text-muted" role="alert">{error ?? "This room was not found or has expired."}</p>
+				</section>
 			</AppShell>
 		);
 	}
@@ -79,9 +83,10 @@ export function RoomPage({ roomId }: Props) {
 	if (!joined || !participantId) {
 		if (existingGuest && (status === "connecting" || status === "connected")) {
 			return (
-				<AppShell className="items-center justify-center gap-2 text-muted">
-					<LoaderCircle className="h-5 w-5 animate-spin" />
-					Rejoining the table…
+				<AppShell className="justify-center py-8">
+					<div role="status" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-ink">
+						<LoaderCircle className="size-5 animate-spin text-accent" aria-hidden /> Rejoining the table…
+					</div>
 				</AppShell>
 			);
 		}
@@ -101,9 +106,10 @@ export function RoomPage({ roomId }: Props) {
 
 	if (!snapshot) {
 		return (
-			<AppShell className="items-center justify-center gap-2 text-muted">
-				<LoaderCircle className="h-5 w-5 animate-spin" />
-				Loading bill…
+			<AppShell className="justify-center py-8">
+				<div role="status" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm font-semibold text-ink">
+					<LoaderCircle className="size-5 animate-spin text-accent" aria-hidden /> Loading bill…
+				</div>
 			</AppShell>
 		);
 	}
@@ -115,69 +121,66 @@ export function RoomPage({ roomId }: Props) {
 		snapshot.participants.find((p) => p.id === participantId)?.isPaid ?? false;
 
 	return (
-		<div className="relative mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden">
+		<main className="relative mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-canvas sm:border-x sm:border-border">
 			{toast ? (
 				<div
 					role="status"
-					className="animate-toast-in absolute inset-x-4 top-3 z-40 rounded-xl border border-warn/30 bg-warn-soft px-3 py-2 text-sm text-warn-fg shadow-sm"
+					className="animate-toast-in pointer-events-none absolute inset-x-4 top-3 z-40 rounded-xl border border-warn/55 bg-warn-soft px-4 py-3 text-sm font-semibold text-warn-fg shadow-md"
 				>
 					{toast}
 				</div>
 			) : null}
 
-			<header className="animate-fade-up shrink-0 px-4 pt-5">
-				<div className="flex items-start justify-between gap-3">
-					<div>
-						<p className="text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">
-							Themis
-						</p>
-						<h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+			<header className="shrink-0 border-b border-border bg-card px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
+				<div className="flex items-center justify-between gap-2">
+					<Wordmark />
+					<span role="status" className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${status === "connected" ? "bg-accent-soft text-accent" : "bg-warn-soft text-warn-fg"}`}><span className={`size-2 rounded-full ${status === "connected" ? "bg-online" : "bg-warn"}`} aria-hidden />{status === "connected" ? "Live" : "Reconnecting"}</span>
+				</div>
+				<div className="mt-3 flex items-start justify-between gap-2">
+					<div className="min-w-0 flex-1">
+						<h1 className="line-clamp-2 text-2xl leading-tight font-extrabold tracking-[-.045em] break-words text-ink">
 							{snapshot.title ?? "Dinner"}
 						</h1>
 						<p className="mt-1 text-sm text-muted">
-							Bill{" "}
+							Bill total{" "}
 							<Money
 								amount={snapshot.split.billTotal}
 								currency={snapshot.currency}
-								className="font-medium text-ink"
+								className="font-semibold text-ink"
 							/>
-							{status === "connected" ? " · live" : " · reconnecting"}
 						</p>
 					</div>
 					<button
 						type="button"
 						onClick={() => setShowShare((v) => !v)}
-						className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-ink transition-colors duration-150"
+						className={`${secondaryButton} shrink-0 px-3`}
 						aria-label="Share room"
+						aria-haspopup="dialog"
+						aria-controls={inviteSheetId}
+						aria-expanded={showShare}
 					>
-						<Link2 className="h-5 w-5" />
+						<Link2 className="size-4 text-accent" aria-hidden /> Invite
 					</button>
 				</div>
 
+			</header>
+
+			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
 				{error ? (
-					<p className="mt-3 text-sm text-warn-fg" role="alert">
+					<p className="rounded-xl border border-warn/55 bg-warn-soft p-3 text-sm font-semibold text-warn-fg" role="alert">
 						{error}
 					</p>
 				) : null}
 
 				{selfPaid ? (
-					<p className="mt-3 rounded-xl border border-accent/25 bg-accent-soft/50 px-3 py-2 text-sm text-ink">
-						You’re marked paid — unmark to change claims.
+					<p className="rounded-xl border border-accent/45 bg-accent-soft p-3 text-sm text-ink">
+						You’re marked paid. Undo that in the bar below to change claims.
 					</p>
 				) : null}
-			</header>
-
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4">
-				{showShare ? (
-					<div className="animate-fade-up mb-4">
-						<SharePanel url={shareUrl} onClose={() => setShowShare(false)} />
-					</div>
-				) : null}
-
-				<section>
-					<p className="mb-3 text-[11px] font-semibold tracking-wide text-muted uppercase">
-						At the table
-					</p>
+				<section className="rounded-xl border border-border bg-card p-3" aria-labelledby="presence-heading">
+					<h2 id="presence-heading" className="flex flex-wrap items-center justify-between gap-2 text-base font-bold text-ink">
+						At the table <span className="text-sm font-medium text-muted">{snapshot.participants.length} {snapshot.participants.length === 1 ? "guest" : "guests"}</span>
+					</h2>
 					<PresenceAvatars
 						participants={snapshot.participants}
 						onlineIds={snapshot.onlineParticipantIds}
@@ -185,18 +188,17 @@ export function RoomPage({ roomId }: Props) {
 					/>
 				</section>
 
-				<div className="mt-4">
 					<UnclaimedBanner
 						count={unclaimedItems.length}
 						amount={unclaimedAmount}
 						currency={snapshot.currency}
 					/>
-				</div>
 
-				<section className="mt-4 space-y-2">
-					<p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
-						Items · tap to claim
-					</p>
+				<section className="space-y-2" aria-labelledby="items-heading">
+					<div className="pb-1">
+						<h2 id="items-heading" className="text-xl font-extrabold tracking-tight text-ink">What did you have?</h2>
+						<p className="mt-1 text-sm text-muted">Tap a dish to claim your share.</p>
+					</div>
 					{snapshot.lineItems.map((item) => (
 						<ItemRow
 							key={item.id}
@@ -211,10 +213,8 @@ export function RoomPage({ roomId }: Props) {
 					))}
 				</section>
 
-				<section className="mt-4 rounded-2xl border border-border bg-card px-4 py-4">
-					<p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
-						Receipt totals
-					</p>
+				<section className="rounded-xl border border-border bg-card p-4" aria-labelledby="receipt-totals-heading">
+					<h2 id="receipt-totals-heading" className="flex items-center gap-2 font-bold text-ink"><ReceiptText size={17} className="text-accent" aria-hidden /> Receipt totals</h2>
 					<ReceiptTotals
 						className="mt-3"
 						subtotal={subtotal}
@@ -232,6 +232,9 @@ export function RoomPage({ roomId }: Props) {
 				participantId={participantId}
 				onMarkPaid={markPaid}
 			/>
-		</div>
+			<ReceiptSheet id={inviteSheetId} open={showShare} label="Invite guests" onDismiss={() => setShowShare(false)}>
+				<SharePanel url={shareUrl} onClose={() => setShowShare(false)} />
+			</ReceiptSheet>
+		</main>
 	);
 }
