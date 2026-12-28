@@ -134,11 +134,14 @@ export function HomePage({ onOpenRoom }: Props) {
 					<Wordmark />
 					<span className="text-right text-sm font-medium text-muted">The shared check</span>
 				</div>
-				{step !== "upload" && <ol aria-label="Bill setup progress" className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+				{step !== "upload" && <ol aria-label="Bill setup progress" className="mt-4 flex flex-wrap items-center gap-2">
 					{stages.map((label, index) => {
 						const current = step === "share" ? 2 : step === "review" ? 1 : 0;
-						return <li key={label} aria-current={index === current ? "step" : undefined} className={`flex items-center gap-1.5 text-sm ${index === current ? "font-bold text-accent underline underline-offset-4" : "font-medium text-muted"}`}>
-							{index < current ? <Check size={14} className="text-accent" aria-hidden /> : <span className="font-money text-xs text-muted" aria-hidden>0{index + 1}</span>} {label}
+						const active = index === current;
+						const complete = index < current;
+						return <li key={label} aria-current={active ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-sm whitespace-nowrap ${active ? "border-accent/35 bg-accent-soft font-bold text-accent" : "border-transparent font-medium text-muted"}`}>
+							{complete ? <Check size={14} className="text-accent" aria-hidden /> : <span className="font-money text-xs" aria-hidden>0{index + 1}</span>}
+							<span>{label}</span>{complete && <span className="sr-only"> (complete)</span>}
 						</li>;
 					})}
 				</ol>}
