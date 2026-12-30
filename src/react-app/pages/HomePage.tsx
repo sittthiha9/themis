@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { AlertTriangle, ArrowLeft, ArrowRight, Camera, Check, CircleCheck, ReceiptText, UserRound } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Camera, Check, CircleCheck, ImagePlus, ReceiptText, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	isSupportedCurrency,
@@ -40,7 +40,8 @@ type Props = {
 };
 
 export function HomePage({ onOpenRoom }: Props) {
-	const fileRef = useRef<HTMLInputElement>(null);
+	const galleryRef = useRef<HTMLInputElement>(null);
+	const cameraRef = useRef<HTMLInputElement>(null);
 	const parseTimerRef = useRef<number | null>(null);
 	const stepHeading = useRef<HTMLHeadingElement>(null);
 	const reviewForm = useId();
@@ -49,6 +50,7 @@ export function HomePage({ onOpenRoom }: Props) {
 	const [hostName, setHostName] = useState(loadPreferredName() || "Alex");
 	const [draft, setDraft] = useState<ReviewDraft | null>(null);
 	const [busy, setBusy] = useState(false);
+	const [dragOver, setDragOver] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [created, setCreated] = useState<CreatedRoom | null>(null);
 	const [previewName, setPreviewName] = useState<string | null>(null);
@@ -170,6 +172,10 @@ export function HomePage({ onOpenRoom }: Props) {
 
 	function onFileChange(file: File | null) {
 		if (!file) return;
+		if (file.type && !file.type.startsWith("image/")) {
+			setError("Please choose an image file (JPG, PNG, WebP, or HEIC).");
+			return;
+		}
 		void beginImageParse(file);
 	}
 
@@ -352,20 +358,87 @@ export function HomePage({ onOpenRoom }: Props) {
 						</div>
 					) : null}
 					<input
-						ref={fileRef}
+						ref={galleryRef}
 						type="file"
 						accept="image/*"
-						capture="environment"
-						className="hidden"
+						tabIndex={-1}
+						aria-hidden="true"
+						className="sr-only"
 						onChange={(e) => {
 							onFileChange(e.currentTarget.files?.[0] ?? null);
 							e.currentTarget.value = "";
 						}}
 					/>
-					<button type="button" onClick={() => fileRef.current?.click()} className={`${primaryButton} min-h-14 justify-start gap-3`} aria-describedby="receipt-photo-note">
-						<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-fg/15"><Camera size={18} aria-hidden /></span> Upload receipt photo <ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
+					<input
+						ref={cameraRef}
+						type="file"
+						accept="image/*"
+						capture="environment"
+						tabIndex={-1}
+						aria-hidden="true"
+						className="sr-only"
+						onChange={(e) => {
+							onFileChange(e.currentTarget.files?.[0] ?? null);
+							e.currentTarget.value = "";
+						}}
+					/>
+
+					{/* Touch devices: direct 1-tap choice between existing photo and rear camera */}
+					<div className="hidden grid-cols-2 gap-2.5 pointer-coarse:grid">
+						<button
+							type="button"
+							onClick={() => galleryRef.current?.click()}
+							aria-describedby="receipt-photo-note"
+							className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl bg-accent px-3 py-3.5 text-center text-accent-fg shadow-[0_2px_0_var(--accent-hover)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-accent-hover active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						>
+							<span className="mb-0.5 grid size-9 place-items-center rounded-lg bg-accent-fg/15">
+								<ImagePlus size={19} aria-hidden />
+							</span>
+							<span className="text-sm leading-tight font-bold">Choose photo</span>
+							<span className="text-[11px] leading-tight text-accent-fg/80">Library or files</span>
+						</button>
+						<button
+							type="button"
+							onClick={() => cameraRef.current?.click()}
+							aria-describedby="receipt-photo-note"
+							className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border border-control bg-card px-3 py-3.5 text-center text-ink transition-[background-color,border-color,transform] duration-150 hover:border-accent hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						>
+							<span className="mb-0.5 grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
+								<Camera size={19} aria-hidden />
+							</span>
+							<span className="text-sm leading-tight font-bold">Take photo</span>
+							<span className="text-[11px] leading-tight text-muted">Open camera</span>
+						</button>
+					</div>
+
+					{/* Pointer/desktop devices: single browse + drag-and-drop CTA */}
+					<button
+						type="button"
+						onClick={() => galleryRef.current?.click()}
+						onDragOver={(e) => {
+							e.preventDefault();
+							setDragOver(true);
+						}}
+						onDragLeave={() => setDragOver(false)}
+						onDrop={(e) => {
+							e.preventDefault();
+							setDragOver(false);
+							onFileChange(e.dataTransfer.files?.[0] ?? null);
+						}}
+						aria-describedby="receipt-photo-note"
+						className={`${primaryButton} min-h-14 justify-start gap-3 pointer-coarse:hidden ${dragOver ? "bg-accent-hover ring-2 ring-accent ring-offset-2 ring-offset-canvas" : ""}`}
+					>
+						<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-fg/15">
+							<ImagePlus size={18} aria-hidden />
+						</span>
+						{dragOver ? "Drop receipt photo to scan" : "Upload receipt photo"}
+						<ArrowRight size={17} className="ml-auto shrink-0" aria-hidden />
 					</button>
-					<p id="receipt-photo-note" className="mt-2 text-sm leading-relaxed text-muted">Upload a photo to extract items and currency, or use the sample bill below.</p>
+
+					<p id="receipt-photo-note" className="mt-2.5 text-sm leading-relaxed text-muted">
+						<span className="hidden pointer-coarse:inline">Pick an existing photo or snap the bill right now to extract items and currency.</span>
+						<span className="pointer-coarse:hidden">Drag a receipt image here or click to browse (JPG, PNG, or HEIC).</span>
+					</p>
 
 					<button
 						type="button"

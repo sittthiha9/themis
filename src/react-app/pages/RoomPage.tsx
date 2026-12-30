@@ -492,14 +492,17 @@ export function RoomPage({ roomId }: Props) {
 						<Check size={17} className="mt-0.5 shrink-0 text-accent" aria-hidden /> <span><strong>You’re marked paid.</strong> Use “Undo paid” below to change your claims.</span>
 					</p>
 				) : null}
-				<section className="border-b border-border pb-2.5" aria-labelledby="presence-heading">
-					<h2 id="presence-heading" className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink">
-						At the table <span className="text-sm font-medium text-muted">{live.onlineParticipantIds.length} online <span aria-hidden>·</span> {live.participants.length} total</span>
+				<section aria-labelledby="presence-heading">
+					<h2 id="presence-heading" className="sr-only">
+						At the table
 					</h2>
 					<PresenceAvatars
 						participants={live.participants}
 						onlineIds={live.onlineParticipantIds}
 						selfId={participantId}
+						shares={live.split.participants}
+						currency={live.currency}
+						onInvite={() => setShowShare(true)}
 					/>
 				</section>
 
