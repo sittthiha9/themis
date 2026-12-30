@@ -1,5 +1,5 @@
 import type { RoomSnapshot } from "../../../shared/schemas";
-import { colorFor, initials } from "../lib/avatars";
+import { avatarFace, initials } from "../lib/avatars";
 
 type Props = {
 	participants: RoomSnapshot["participants"];
@@ -19,7 +19,7 @@ export function PresenceAvatars({ participants, onlineIds, selfId }: Props) {
 	if (ordered.length === 0) return null;
 
 	return (
-		<ul aria-label="Guest presence" tabIndex={0} className="slim-scrollbar mt-1.5 flex min-h-11 items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg pb-1">
+		<ul aria-label="Guest presence" className="slim-scrollbar mt-1.5 flex min-h-11 items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg pb-1">
 			{ordered.map((p) => {
 				const isOnline = online.has(p.id);
 				const isSelf = p.id === selfId;
@@ -33,7 +33,7 @@ export function PresenceAvatars({ participants, onlineIds, selfId }: Props) {
 							<div
 								aria-hidden
 								className="grid size-7 place-items-center rounded-full text-xs font-bold text-white"
-								style={{ background: `color-mix(in srgb, ${colorFor(p.id)} 59%, #111c17)` }}
+								style={{ background: avatarFace(p.id) }}
 							>
 								{initials(p.name)}
 							</div>

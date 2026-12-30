@@ -5,7 +5,6 @@ type Props = {
 	className?: string;
 };
 
-/** Mobile-first page frame — max-w-md centered on desktop. */
 export function AppShell({ children, className = "" }: Props) {
 	return (
 		<main

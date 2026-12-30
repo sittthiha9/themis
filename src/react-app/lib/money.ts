@@ -1,24 +1,72 @@
-/** Format integer minor units as a currency string. */
+import {
+	DEFAULT_CURRENCY,
+	currencyDecimals,
+	currencySymbol as registrySymbol,
+	formatMoney as registryFormatMoney,
+	toMinorUnits,
+} from "../../../shared/currency";
+
+export {
+	DEFAULT_CURRENCY,
+	currencyDecimals,
+	fromMinorUnits,
+	resolveCurrency,
+	toMinorUnits,
+	type SupportedCurrencyCode,
+} from "../../../shared/currency";
+
 export function formatMoney(
 	amount: number,
-	currency = "USD",
-	locale = "en-US",
+	currency: string = DEFAULT_CURRENCY,
 ): string {
-	return new Intl.NumberFormat(locale, {
-		style: "currency",
-		currency,
-	}).format(amount / 100);
+	return registryFormatMoney(amount, currency);
 }
 
-/** Parse a currency-ish input string into integer minor units. */
-export function parseMoneyInput(raw: string): number | null {
-	const cleaned = raw.replace(/[^0-9.]/g, "");
-	if (!cleaned) return null;
-	const value = Number.parseFloat(cleaned);
-	if (!Number.isFinite(value) || value < 0) return null;
-	return Math.round(value * 100);
+export function currencySymbol(currency: string = DEFAULT_CURRENCY): string {
+	return registrySymbol(currency);
 }
 
-export function centsToInput(amount: number): string {
-	return (amount / 100).toFixed(2);
+/**
+ * Parse ungrouped decimal input to minor units for the given currency.
+ * Incomplete values like "12." return null. Respects 0 vs 2 decimal currencies.
+ */
+export function amountFromInput(
+	raw: string,
+	currency: string = DEFAULT_CURRENCY,
+	optional = false,
+): number | null {
+	const value = raw.trim();
+	if (!value) return optional ? 0 : null;
+
+	const decimals = currencyDecimals(currency);
+	if (decimals === 0) {
+		if (!/^\d+$/.test(value)) return null;
+		const minor = Number(value);
+		return Number.isSafeInteger(minor) ? minor : null;
+	}
+
+	const match = /^(?:(\d+)(?:[.,](\d{1,2}))?|[.,](\d{1,2}))$/.exec(value);
+	if (!match) return null;
+	const whole = match[1] ?? "0";
+	const frac = (match[2] ?? match[3] ?? "").padEnd(decimals, "0");
+	try {
+		return toMinorUnits(Number(`${whole}.${frac}`), currency);
+	} catch {
+		return null;
+	}
+}
+
+/** Display string for an amount field from stored minor units. */
+export function amountToInputValue(
+	minor: number,
+	currency: string = DEFAULT_CURRENCY,
+): string {
+	const decimals = currencyDecimals(currency);
+	if (decimals === 0) return String(minor);
+	const factor = 10 ** decimals;
+	const negative = minor < 0;
+	const abs = Math.abs(minor);
+	const whole = Math.trunc(abs / factor);
+	const frac = String(abs % factor).padStart(decimals, "0");
+	return `${negative ? "-" : ""}${whole}.${frac}`;
 }

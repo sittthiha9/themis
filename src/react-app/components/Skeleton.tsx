@@ -16,7 +16,7 @@ export function ReceiptParseSkeleton() {
 			role="status"
 		>
 			<p className="text-center text-sm font-bold text-ink">Preparing items for review</p>
-			<div className="relative mx-auto mt-4 max-w-64 rounded-t-lg bg-card px-4 py-4 shadow-sm" aria-hidden>
+			<div className="relative mx-auto mt-4 max-w-64 rounded-t-xl bg-card px-4 py-4 shadow-sm" aria-hidden>
 				<ReceiptText size={20} className="mx-auto text-accent" />
 				<Skeleton className="mx-auto mt-2 h-3 w-24" />
 				<div className="my-4 space-y-3 border-y border-dashed border-control py-4">

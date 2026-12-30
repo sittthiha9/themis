@@ -1,12 +1,13 @@
 import PartySocket from "partysocket";
 import { create } from "zustand";
 import { calculateSplit } from "../../../shared/math";
+import type { PaymentMethod } from "../../../shared/payment";
 import {
 	ServerEventSchema,
 	type ClientEvent,
 	type RoomSnapshot,
 } from "../../../shared/schemas";
-import { saveRoomGuest, type GuestIdentity } from "../lib/guest";
+import { loadRoomGuest, saveRoomGuest, type GuestIdentity } from "../lib/guest";
 
 type ConnectionStatus = "idle" | "connecting" | "connected" | "closed" | "error";
 
@@ -25,10 +26,12 @@ type RoomState = {
 
 	connect: (roomId: string) => void;
 	disconnect: () => void;
+	reconnect: () => void;
 	join: (guest: GuestIdentity) => void;
 	toggleClaim: (lineItemId: string) => void;
 	setClaimWeight: (lineItemId: string, weight: number) => void;
 	markPaid: (isPaid: boolean) => void;
+	setPaymentMethods: (methods: PaymentMethod[]) => void;
 	clearToast: () => void;
 };
 
@@ -66,7 +69,6 @@ function capturePaidTotals(snapshot: RoomSnapshot): Map<string, number> {
 	return map;
 }
 
-/** Mirror server paid-drift: clear paid when optimistic totals change. */
 function applyPaidDrift(
 	snapshot: RoomSnapshot,
 	before: Map<string, number>,
@@ -103,7 +105,10 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 
 		let allowReconnect = true;
 
-		const keepGuest = get().roomId === roomId ? get().guest : null;
+		// Synchronously hydrate the saved identity so the very first snapshot
+		// marks the returning user as joined (prevents flashing NameGate on reopen).
+		const savedGuest =
+			(get().roomId === roomId ? get().guest : null) ?? loadRoomGuest(roomId);
 
 		set({
 			roomId,
@@ -113,9 +118,8 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 			joined: false,
 			snapshot: null,
 			socket: null,
-			// Keep guest when reconnecting the same room instance.
-			guest: keepGuest,
-			participantId: keepGuest?.participantId ?? null,
+			guest: savedGuest,
+			participantId: savedGuest?.participantId ?? null,
 		});
 
 		const send = (event: ClientEvent) => {
@@ -125,7 +129,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 		};
 
 		const sendJoinIfNeeded = () => {
-			const guest = get().guest;
+			const guest = get().guest ?? loadRoomGuest(roomId);
 			if (!guest) return;
 			send({
 				type: "join",
@@ -144,7 +148,6 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 		socket.addEventListener("open", () => {
 			if (get().socket !== socket) return;
 			set({ status: "connected", error: null });
-			// Server join state is lost on every new connection.
 			sendJoinIfNeeded();
 		});
 
@@ -185,27 +188,40 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 
 			const snapshot = parsed.data;
 			const participantId = get().participantId;
+			const inRoom = participantId
+				? snapshot.participants.some((p) => p.id === participantId)
+				: false;
 			set({
 				snapshot,
 				error: null,
-				joined: participantId
-					? snapshot.participants.some((p) => p.id === participantId)
-					: false,
+				joined: inRoom || get().joined,
 			});
 		});
 
 		socket.addEventListener("close", () => {
 			if (get().socket !== socket) return;
 			if (!allowReconnect || get().status === "closed") return;
-			set({ status: "connecting", joined: false });
+			// Keep snapshot/joined state during brief background disconnects (e.g. banking app switch).
+			set({ status: "connecting" });
 		});
 
 		socket.addEventListener("error", () => {
 			if (get().socket !== socket) return;
-			set({ status: "error", error: "Connection failed" });
+			set({ status: "error", error: "Connection lost — retrying…" });
 		});
 
 		set({ socket });
+	},
+
+	reconnect: () => {
+		const { socket, roomId, status } = get();
+		if (status === "closed") return;
+		if (socket) {
+			set({ status: "connecting" });
+			socket.reconnect();
+			return;
+		}
+		if (roomId) get().connect(roomId);
 	},
 
 	disconnect: () => {
@@ -338,6 +354,28 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 		set({ snapshot: { ...snapshot, participants }, error: null });
 		if (socket?.readyState === WebSocket.OPEN) {
 			socket.send(JSON.stringify({ type: "mark_paid", isPaid } satisfies ClientEvent));
+		}
+	},
+
+	setPaymentMethods: (methods) => {
+		const { socket, participantId, snapshot, joined } = get();
+		if (!participantId || !snapshot || !joined) return;
+		if (snapshot.hostParticipantId !== participantId) {
+			set({ error: "Only the host can edit payment methods" });
+			return;
+		}
+
+		set({
+			snapshot: { ...snapshot, paymentMethods: methods },
+			error: null,
+		});
+		if (socket?.readyState === WebSocket.OPEN) {
+			socket.send(
+				JSON.stringify({
+					type: "host_set_payment_methods",
+					methods,
+				} satisfies ClientEvent),
+			);
 		}
 	},
 

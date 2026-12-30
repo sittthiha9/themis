@@ -1,9 +1,17 @@
 import { Server, type Connection, type WSMessage } from "partyserver";
+import { z } from "zod";
 import { calculateSplit } from "../../shared/math";
+import {
+	MAX_PAYMENT_METHODS,
+	isUploadedQrMethod,
+	type PaymentMethod,
+} from "../../shared/payment";
 import {
 	ClientEventSchema,
 	ConnectionStateSchema,
 	CreateRoomSchema,
+	PaymentMethodSchema,
+	PaymentMethodsSchema,
 	type ClientEvent,
 	type ConnectionState,
 	type CreateRoomInput,
@@ -12,6 +20,15 @@ import {
 } from "../../shared/schemas";
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
+
+const VerifyHostBodySchema = z.object({
+	hostParticipantId: z.string().min(1).max(80),
+});
+
+const SetPaymentMethodsBodySchema = z.object({
+	hostParticipantId: z.string().min(1).max(80),
+	methods: PaymentMethodsSchema,
+});
 
 type ClaimRow = {
 	line_item_id: string;
@@ -45,10 +62,12 @@ type RoomRow = {
 	expires_at: number;
 };
 
-/**
- * Per-dinner SQLite Durable Object. All money is integer minor units.
- * Hibernates when idle — state lives in SQLite + WebSocket attachments only.
- */
+type PaymentMethodRow = {
+	id: string;
+	method_json: string;
+	sort_order: number;
+};
+
 export class BillRoom extends Server<Env> {
 	static options = { hibernate: true };
 
@@ -91,9 +110,64 @@ export class BillRoom extends Server<Env> {
 				PRIMARY KEY (line_item_id, participant_id)
 			)
 		`;
+		this.sql`
+			CREATE TABLE IF NOT EXISTS payment_methods (
+				id TEXT PRIMARY KEY,
+				method_json TEXT NOT NULL,
+				sort_order INTEGER NOT NULL DEFAULT 0
+			)
+		`;
 	}
 
 	async onRequest(request: Request): Promise<Response> {
+		const url = new URL(request.url);
+
+		if (request.method === "POST" && url.pathname.endsWith("/verify-host")) {
+			let body: unknown;
+			try {
+				body = await request.json();
+			} catch {
+				return Response.json({ error: "Invalid JSON" }, { status: 400 });
+			}
+			const parsed = VerifyHostBodySchema.safeParse(body);
+			if (!parsed.success) {
+				return Response.json({ error: "Missing hostParticipantId" }, { status: 400 });
+			}
+			const room = this.getRoom();
+			if (!room) {
+				return Response.json({ error: "Room not found" }, { status: 404 });
+			}
+			if (room.host_participant_id !== parsed.data.hostParticipantId) {
+				return Response.json({ error: "Forbidden" }, { status: 403 });
+			}
+			return Response.json({ ok: true });
+		}
+
+		if (request.method === "POST" && url.pathname.endsWith("/payment-methods")) {
+			let body: unknown;
+			try {
+				body = await request.json();
+			} catch {
+				return Response.json({ error: "Invalid JSON" }, { status: 400 });
+			}
+			const parsed = SetPaymentMethodsBodySchema.safeParse(body);
+			if (!parsed.success) {
+				return Response.json(
+					{ error: "Invalid payment methods", details: parsed.error.flatten() },
+					{ status: 400 },
+				);
+			}
+			const room = this.getRoom();
+			if (!room) {
+				return Response.json({ error: "Room not found" }, { status: 404 });
+			}
+			if (room.host_participant_id !== parsed.data.hostParticipantId) {
+				return Response.json({ error: "Forbidden" }, { status: 403 });
+			}
+			await this.replacePaymentMethods(parsed.data.methods);
+			return Response.json({ ok: true, paymentMethods: parsed.data.methods });
+		}
+
 		if (request.method === "POST") {
 			let body: unknown;
 			try {
@@ -144,7 +218,6 @@ export class BillRoom extends Server<Env> {
 	}
 
 	async onClose() {
-		// Presence is rebuilt from live connections; notify peers.
 		this.broadcastSnapshot();
 	}
 
@@ -196,6 +269,18 @@ export class BillRoom extends Server<Env> {
 						parsed.data.participantId,
 					);
 					break;
+				case "host_add_payment_method":
+					await this.handleHostAddPaymentMethod(connection, parsed.data.method);
+					break;
+				case "host_remove_payment_method":
+					await this.handleHostRemovePaymentMethod(
+						connection,
+						parsed.data.methodId,
+					);
+					break;
+				case "host_set_payment_methods":
+					await this.handleHostSetPaymentMethods(connection, parsed.data.methods);
+					break;
 			}
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Request failed";
@@ -203,10 +288,9 @@ export class BillRoom extends Server<Env> {
 		}
 	}
 
-	/**
-	 * Wipe room storage after 24h (receipt image cleanup lands here later).
-	 */
 	async onAlarm() {
+		await this.deleteRoomAssets();
+		this.sql`DELETE FROM payment_methods`;
 		this.sql`DELETE FROM claims`;
 		this.sql`DELETE FROM line_items`;
 		this.sql`DELETE FROM participants`;
@@ -250,6 +334,10 @@ export class BillRoom extends Server<Env> {
 			`;
 		});
 
+		input.paymentMethods.forEach((method, index) => {
+			this.insertPaymentMethod(method, index);
+		});
+
 		await this.ctx.storage.setAlarm(expiresAt);
 
 		return { roomId, hostParticipantId: hostId, expiresAt };
@@ -268,7 +356,6 @@ export class BillRoom extends Server<Env> {
 				SELECT id, name, is_host, is_paid FROM participants WHERE id = ${participantId}
 			`;
 			if (existing[0]) {
-				// Reclaim seat; refresh display name if they changed it.
 				this.sql`
 					UPDATE participants SET name = ${name} WHERE id = ${participantId}
 				`;
@@ -278,7 +365,6 @@ export class BillRoom extends Server<Env> {
 			}
 		}
 
-		// Prefer client guest ID so refreshes keep the same seat.
 		const id = participantId ?? crypto.randomUUID();
 		this.sql`
 			INSERT INTO participants (id, name, is_host, is_paid, created_at)
@@ -397,6 +483,120 @@ export class BillRoom extends Server<Env> {
 		this.broadcastSnapshot();
 	}
 
+	private async handleHostAddPaymentMethod(
+		connection: Connection<ConnectionState>,
+		method: PaymentMethod,
+	) {
+		const state = this.requireConnectionState(connection);
+		this.requireHost(state.participantId);
+		const parsed = PaymentMethodSchema.parse(method);
+		const existing = this.listPaymentMethods();
+		if (existing.length >= MAX_PAYMENT_METHODS) {
+			throw new Error(`At most ${MAX_PAYMENT_METHODS} payment methods per room`);
+		}
+		if (existing.some((m) => m.id === parsed.id)) {
+			throw new Error("Payment method already attached");
+		}
+		this.insertPaymentMethod(parsed, existing.length);
+		this.broadcastSnapshot();
+	}
+
+	private async handleHostRemovePaymentMethod(
+		connection: Connection<ConnectionState>,
+		methodId: string,
+	) {
+		const state = this.requireConnectionState(connection);
+		this.requireHost(state.participantId);
+		const existing = this.listPaymentMethods();
+		const target = existing.find((m) => m.id === methodId);
+		if (!target) {
+			throw new Error("Payment method not found");
+		}
+		if (isUploadedQrMethod(target)) {
+			await this.deleteR2Key(target.r2Key);
+		}
+		this.sql`DELETE FROM payment_methods WHERE id = ${methodId}`;
+		this.broadcastSnapshot();
+	}
+
+	private async handleHostSetPaymentMethods(
+		connection: Connection<ConnectionState>,
+		methods: PaymentMethod[],
+	) {
+		const state = this.requireConnectionState(connection);
+		this.requireHost(state.participantId);
+		const parsed = PaymentMethodsSchema.parse(methods);
+		await this.replacePaymentMethods(parsed);
+	}
+
+	private async replacePaymentMethods(methods: PaymentMethod[]) {
+		const previous = this.listPaymentMethods();
+		const nextIds = new Set(methods.map((m) => m.id));
+		await Promise.all(
+			previous
+				.filter((m) => !nextIds.has(m.id) && isUploadedQrMethod(m))
+				.map((m) => this.deleteR2Key((m as Extract<PaymentMethod, { type: "uploaded_qr" }>).r2Key)),
+		);
+		this.sql`DELETE FROM payment_methods`;
+		methods.forEach((method, index) => {
+			this.insertPaymentMethod(method, index);
+		});
+		this.broadcastSnapshot();
+	}
+
+	private insertPaymentMethod(method: PaymentMethod, sortOrder: number) {
+		const parsed = PaymentMethodSchema.parse(method);
+		this.sql`
+			INSERT INTO payment_methods (id, method_json, sort_order)
+			VALUES (${parsed.id}, ${JSON.stringify(parsed)}, ${sortOrder})
+			ON CONFLICT(id) DO UPDATE SET
+				method_json = ${JSON.stringify(parsed)},
+				sort_order = ${sortOrder}
+		`;
+	}
+
+	private listPaymentMethods(): PaymentMethod[] {
+		const rows = this.sql<PaymentMethodRow>`
+			SELECT id, method_json, sort_order FROM payment_methods ORDER BY sort_order ASC
+		`;
+		const methods: PaymentMethod[] = [];
+		for (const row of rows) {
+			try {
+				methods.push(PaymentMethodSchema.parse(JSON.parse(row.method_json)));
+			} catch {
+				/* skip corrupt rows */
+			}
+		}
+		return methods;
+	}
+
+	private async deleteR2Key(r2Key: string) {
+		try {
+			await this.env.PAYMENT_ASSETS.delete(r2Key);
+		} catch (err) {
+			console.error("[bill-room] failed to delete R2 key", r2Key, err);
+		}
+	}
+
+	/** Deletes all R2 objects stored under this room's prefix. */
+	private async deleteRoomAssets() {
+		const room = this.getRoom();
+		const roomId = room?.id ?? this.name;
+		const prefix = `${roomId}/`;
+		try {
+			let cursor: string | undefined;
+			do {
+				const listed = await this.env.PAYMENT_ASSETS.list({ prefix, cursor });
+				await Promise.all(
+					listed.objects.map((obj) => this.env.PAYMENT_ASSETS.delete(obj.key)),
+				);
+				cursor = listed.truncated ? listed.cursor : undefined;
+			} while (cursor);
+		} catch (err) {
+			console.error("[bill-room] failed listing R2 prefix", prefix, err);
+		}
+	}
+
 	private getRoom(): RoomRow | null {
 		const rows = this.sql<RoomRow>`
 			SELECT id, title, currency, tax, service_charge, discount,
@@ -442,7 +642,6 @@ export class BillRoom extends Server<Env> {
 		return rows[0];
 	}
 
-	/** Paid guests must unmark before changing their own claims/weights. */
 	private requireNotPaid(participantId: string) {
 		const rows = this.sql<{ is_paid: number }>`
 			SELECT is_paid FROM participants WHERE id = ${participantId}
@@ -452,7 +651,6 @@ export class BillRoom extends Server<Env> {
 		}
 	}
 
-	/** Paid totals before a mutation that can change the split. */
 	private capturePaidTotals(): Map<string, number> {
 		const snap = this.buildSnapshot();
 		const map = new Map<string, number>();
@@ -466,10 +664,6 @@ export class BillRoom extends Server<Env> {
 		return map;
 	}
 
-	/**
-	 * After claims/items change, clear paid for anyone whose calculated total drifted.
-	 * Returns the participant IDs that were unmarked.
-	 */
 	private resetPaidIfTotalsChanged(before: Map<string, number>): string[] {
 		if (before.size === 0) return [];
 		const snap = this.buildSnapshot();
@@ -486,7 +680,6 @@ export class BillRoom extends Server<Env> {
 		return resetIds;
 	}
 
-	/** Run a claim/item mutation, reset drifted paid flags, then notify clients. */
 	private mutateClaimsAndBroadcast(mutate: () => void) {
 		const before = this.capturePaidTotals();
 		mutate();
@@ -561,12 +754,12 @@ export class BillRoom extends Server<Env> {
 			})),
 			onlineParticipantIds: this.getOnlineParticipantIds(),
 			lineItems: snapshotItems,
+			paymentMethods: this.listPaymentMethods(),
 			split,
 			expiresAt: room.expires_at,
 		};
 	}
 
-	/** Online = connections that have completed join (attachment has participantId). */
 	private getOnlineParticipantIds(): string[] {
 		const ids = new Set<string>();
 		for (const conn of this.getConnections<ConnectionState>()) {

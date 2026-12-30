@@ -8,6 +8,12 @@ describe("distributeByWeights", () => {
 		expect(parts.reduce((a, b) => a + b, 0)).toBe(100);
 	});
 
+	it("splits 10000 MMK (0-decimal minor units) three ways without drift", () => {
+		const parts = distributeByWeights(10_000, [1, 1, 1]);
+		expect(parts).toEqual([3334, 3333, 3333]);
+		expect(parts.reduce((a, b) => a + b, 0)).toBe(10_000);
+	});
+
 	it("supports weighted portions like 2/3 vs 1/3", () => {
 		const parts = distributeByWeights(100, [2, 1]);
 		expect(parts).toEqual([67, 33]);

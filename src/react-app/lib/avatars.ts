@@ -1,12 +1,12 @@
 const COLORS = [
-	"#059669",
-	"#0369a1",
-	"#7c3aed",
-	"#be123c",
-	"#c2410c",
-	"#0f766e",
-	"#ca8a04",
-	"#db2777",
+	"#0d9488",
+	"#d97706",
+	"#0284c7",
+	"#c2542d",
+	"#15803d",
+	"#a88304",
+	"#0e7490",
+	"#486b7d",
 ];
 
 export function initials(name: string) {
@@ -14,7 +14,6 @@ export function initials(name: string) {
 	return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-/** Stable color from id — FNV-1a so nearby UUIDs rarely collide. */
 export function colorFor(id: string) {
 	let hash = 2166136261;
 	for (let i = 0; i < id.length; i++) {
@@ -22,4 +21,8 @@ export function colorFor(id: string) {
 		hash = Math.imul(hash, 16777619);
 	}
 	return COLORS[Math.abs(hash) % COLORS.length]!;
+}
+
+export function avatarFace(id: string) {
+	return `color-mix(in srgb, ${colorFor(id)} 65%, #0e1e21)`;
 }

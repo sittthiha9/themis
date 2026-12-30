@@ -44,7 +44,7 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 	}
 
 	return (
-		<section className={onClose ? "pt-2" : "relative border-x border-t border-border bg-card px-4 pt-4 pb-5"}>
+		<section className={onClose ? "pt-2" : "relative rounded-t-2xl border-x border-t border-border/80 bg-card px-4 pt-4 pb-5 shadow-[0_12px_32px_-16px_rgb(9_24_27/.32)]"}>
 			<div className="flex items-center justify-between gap-2 border-b border-dashed border-control pb-3">
 				<h2 className="flex items-center gap-2 font-display text-2xl font-medium tracking-tight text-ink"><QrCode size={20} className="shrink-0 text-accent" aria-hidden /> {title}</h2>
 				{onClose ? (
@@ -73,7 +73,7 @@ export function SharePanel({ url, onClose, title = "Scan or share" }: Props) {
 				</label>
 				<p className="sr-only" role="status">{copied ? "Room link copied" : ""}</p>
 				{copyFailed && <p className="mt-2 text-sm text-warn-fg" role="status">Automatic copy is unavailable. Select and copy the link above.</p>}
-				<button type="button" onClick={copy} className={`${secondaryButton} mt-2 w-full ${copied ? "border-accent bg-accent-soft text-accent" : ""}`}>
+				<button type="button" onClick={copy} className={`${secondaryButton} mt-3 w-full ${copied ? "border-accent bg-accent-soft text-accent" : ""}`}>
 					{copied ? <Check className="size-4 text-accent" aria-hidden /> : <Copy className="size-4 text-accent" aria-hidden />}
 					{copied ? "Link copied" : "Copy room link"}
 				</button>

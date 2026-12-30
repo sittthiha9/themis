@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { colorFor, initials } from "../lib/avatars";
+import { avatarFace, initials } from "../lib/avatars";
 
 type Person = { id: string; name: string; isPaid?: boolean };
 
@@ -9,7 +9,6 @@ type Props = {
 	max?: number;
 };
 
-/** Overlapping mini avatars for who is splitting a dish. */
 export function ClaimAvatars({ people, selfId, max = 4 }: Props) {
 	if (people.length === 0) return null;
 	const shown = people.slice(0, max);
@@ -23,12 +22,15 @@ export function ClaimAvatars({ people, selfId, max = 4 }: Props) {
 					title={`${p.id === selfId ? "You" : p.name}${p.isPaid ? " · paid" : ""}`}
 					className="relative flex size-7 items-center justify-center rounded-full border-2 border-card text-xs font-bold text-white"
 					style={{
-						background: `color-mix(in srgb, ${colorFor(p.id)} 59%, #111c17)`,
+						background: avatarFace(p.id),
 						marginLeft: i === 0 ? 0 : -7,
 						zIndex: shown.length - i,
 					}}
 				>
-					<span className="sr-only">{p.id === selfId ? "You" : p.name}{p.isPaid ? ", paid" : ""}</span>
+					<span className="sr-only">
+						{p.id === selfId ? "You" : p.name}
+						{p.isPaid ? ", paid" : ""}
+					</span>
 					<span aria-hidden>{initials(p.name)}</span>
 					{p.isPaid ? (
 						<span
@@ -41,7 +43,12 @@ export function ClaimAvatars({ people, selfId, max = 4 }: Props) {
 				</div>
 			))}
 			{extra > 0 ? (
-				<span className="ml-1 text-xs font-semibold text-muted" aria-label={`${extra} more claimants`}>+{extra}</span>
+				<span
+					className="ml-1 text-xs font-semibold text-muted"
+					aria-label={`${extra} more claimants`}
+				>
+					+{extra}
+				</span>
 			) : null}
 		</div>
 	);

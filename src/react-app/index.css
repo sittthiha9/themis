@@ -33,29 +33,29 @@
 :root {
 	color-scheme: light dark;
 
-	--canvas: #f1ece3;
-	--card: #fffcf6;
-	--surface: #fffcf6;
-	--ink: #302321;
-	--muted: #63514b;
-	--border: #d7c9bb;
-	--control: #8a7467;
-	--field: #f8f2e9;
-	--accent: #802e46;
-	--accent-soft: #f4e2e7;
+	--canvas: #f2f3ee;
+	--card: #fcfcfa;
+	--surface: #fcfcfa;
+	--ink: #162426;
+	--muted: #495d60;
+	--border: #c8d3d1;
+	--control: #657a7c;
+	--field: #ebf0ee;
+	--accent: #0f5c63;
+	--accent-soft: #dceceb;
 	--accent-fg: #ffffff;
-	--accent-hover: #662036;
-	--mast: #46232f;
-	--mast-ink: #fff7e8;
-	--mast-muted: #f0dace;
-	--mast-border: #bb8994;
-	--mast-button: #f4cea5;
-	--mast-button-hover: #ffe2c2;
-	--mast-button-ink: #40252a;
-	--warn: #8d531b;
-	--warn-soft: #fff0d5;
-	--warn-fg: #704017;
-	--online: #28754c;
+	--accent-hover: #0a454b;
+	--mast: #0f3439;
+	--mast-ink: #f7f4eb;
+	--mast-muted: #cde0df;
+	--mast-border: #6ca1a4;
+	--mast-button: #f0bd75;
+	--mast-button-hover: #f8d49c;
+	--mast-button-ink: #182b2e;
+	--warn: #915210;
+	--warn-soft: #fdf0d6;
+	--warn-fg: #693908;
+	--online: #1f7a53;
 
 	font-family: var(--font-sans);
 	line-height: 1.45;
@@ -70,22 +70,22 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--canvas: #20191a;
-		--card: #2c2223;
-		--surface: #382a2b;
-		--ink: #fff0e6;
-		--muted: #dcc7bc;
-		--border: #5f4746;
-		--control: #ac8983;
-		--field: #251c1d;
-		--accent: #f7afc0;
-		--accent-soft: #4a2835;
-		--accent-fg: #39202b;
-		--accent-hover: #ffd0db;
-		--warn: #efbb73;
-		--warn-soft: #443321;
-		--warn-fg: #ffdb9d;
-		--online: #8ce3a9;
+		--canvas: #111b1d;
+		--card: #192629;
+		--surface: #213235;
+		--ink: #eef4f2;
+		--muted: #b2c7c7;
+		--border: #375054;
+		--control: #6f9194;
+		--field: #132022;
+		--accent: #74d4cf;
+		--accent-soft: #1b3d40;
+		--accent-fg: #0d2427;
+		--accent-hover: #9ae3df;
+		--warn: #f2c074;
+		--warn-soft: #3b2f1c;
+		--warn-fg: #ffdba0;
+		--online: #6ee0a5;
 	}
 }
 
@@ -101,6 +101,7 @@ body,
 
 @layer base {
 	body { margin: 0; }
+	hr { margin: 0; }
 	button:not(:disabled) { cursor: pointer; }
 	:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
@@ -113,7 +114,6 @@ body,
 @utility receipt-divider {
 	border: none;
 	border-top: 1px dashed var(--border);
-	margin: 0;
 }
 
 @utility slim-scrollbar {
@@ -168,10 +168,6 @@ body,
 	animation: fade-up 150ms ease-out both;
 }
 
-.animate-fade-up-delay {
-	animation: fade-up 150ms ease-out both;
-}
-
 @keyframes toast-in {
 	from {
 		opacity: 0;
@@ -193,13 +189,13 @@ body,
 	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 	&[open] { opacity: 1; translate: 0 0; }
 	&::backdrop {
-		background: rgb(12 16 30 / 0);
+		background: rgb(9 24 27 / 0);
 		transition: background 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
 	}
-	&[open]::backdrop { background: rgb(12 16 30 / .58); }
+	&[open]::backdrop { background: rgb(9 24 27 / .6); }
 	@starting-style {
 		&[open] { opacity: 0; translate: 0 1rem; }
-		&[open]::backdrop { background: rgb(12 16 30 / 0); }
+		&[open]::backdrop { background: rgb(9 24 27 / 0); }
 	}
 }
 
